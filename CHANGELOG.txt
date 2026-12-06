@@ -1,0 +1,56 @@
+KSAN — changelog (Dec 2026)
+===========================
+
+Identity
+- Rebranded to KSAN everywhere; no personal name in any title, metadata,
+  prompt or app. Original sign-in entrance kept as the first page.
+- Favicon drawn from the existing brand mark; page titles keep the original
+  lowercase "page — ksan" form. Descriptions, Open Graph tags, theme colour.
+- robots.txt and noindex kept, since this is a private archive.
+
+Site-wide
+- Skip-to-content link on every page, focus styles, semantic headings.
+- Fonts load through <link> instead of a blocking CSS @import.
+- Styles and scripts split per page (garage.*, os.*), so other pages load less.
+- Accent colour and reduced-motion choices apply on every page.
+- Sign-in: input length limits and an empty-field message.
+
+Projects
+- Three real write-ups (M.A.J.I.N CB, portable AC, Civic audio) built only
+  from known facts, with phase trackers and progress bars. Gear system block
+  diagram drawn as SVG. post.html is now a clean template.
+- Journal sample entries clearly labelled as samples.
+
+Garage
+- Smaller, better-proportioned window with Owned / Targets / Dream tabs.
+- Targets and dream cars render as locked silhouettes with lock or star
+  badges, "not owned" labels, priority, timeline, price and progress bars.
+- Detail window per vehicle (keyboard accessible, Esc to close).
+- Log savings per target; reaching the target plays an unlock animation.
+- Specs: C300 W205, 340i F30, M340i G20 (targets); C63 S W205 and
+  E63 S W213 (dream). All marked as example targets until confirmed.
+
+KSAN OS
+- New window manager: launch animation from the dock, drag, resize,
+  maximize, minimize to taskbar, remembered positions, cascade.
+- 17 apps: Command Center, Planner, Projects Hub (+ per-project windows),
+  Knowledge Library, Analytics, Aviation Center (ATA reference, ISA
+  calculator, unit converter, phonetic speller, live gear-warning logic),
+  Developer Terminal, Media Gallery (lightbox), Goals & Achievements,
+  System Settings, Files, Quick Notes, Music (original ambient tracks
+  synthesized live), About, Resume, Readme, Contact (when an email is set).
+- Widgets: analog/digital clock with UTC, weather (Open-Meteo), system
+  status (real frame rate, windows, memory, storage, network), tasks,
+  countdown, maxims, now playing, recently used, quick note. Toggle and
+  reorder them in Settings, in Command Center or by dragging.
+- Command palette (Ctrl K), desktop context menu, notification centre with
+  toasts, 14 achievements, wallpapers (6), accent colours (5), theme, motion.
+- All personal data stays in the visitor's browser; export and reset in
+  Settings.
+
+Checked
+- Every page loaded signed in and signed out; no JavaScript errors.
+- All internal links resolve. Every app opened and closed; terminal,
+  palette, context menu, notifications, garage tabs, detail window,
+  savings log and unlock tested. Desktop and phone widths.
+- No personal-name references in any file.

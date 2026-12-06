@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="KSAN: a personal operating system for notes, builds and machines.">
+  <meta name="theme-color" content="#e8e7e2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="journal — ksan">
+  <meta property="og:description" content="KSAN: a personal operating system for notes, builds and machines.">
+  <meta property="og:type" content="website">
+  <title>journal — ksan</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script>try{if(sessionStorage.getItem('archive-auth')!=='1')location.replace('index.html');var d=document.documentElement,t=localStorage.getItem('archive-theme'),s=JSON.parse(localStorage.getItem('ksan.settings')||'{}');if(t)d.dataset.theme=t;if(s.accent&&s.accent!=='orange')d.dataset.accent=s.accent;if(s.motion==='reduce')d.dataset.motion='reduce'}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <a class="brand" href="desktop.html" aria-label="KSAN home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-text">ksan</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="desktop.html">Desktop</a>
+      <a href="journal.html" aria-current="page">Journal</a>
+      <a href="projects.html">Projects</a>
+      <a href="garage.html">Garage</a>
+      <a href="os.html">OS</a>
+    </nav>
+    <div class="tray">
+      <span class="tray-status"><span class="dot"></span>nominal</span>
+      <span data-clock></span>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light or dark theme" title="Theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      </button>
+      <button class="icon-btn" type="button" data-signout aria-label="Sign out" title="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="desktop no-icons">
+    <div class="windows">
+      <section class="win span-12">
+        <div class="win-bar">
+          <span class="win-title">journal</span>
+          <span class="win-meta"><span data-count=".entry"></span> entries</span>
+          <span class="win-ctrl"><button data-min aria-label="Minimize"></button><button data-max aria-label="Maximize"></button><button data-close aria-label="Close"></button></span>
+        </div>
+
+        <div class="split">
+          <aside class="sidebar" aria-label="Journal index">
+            <span class="label">Index</span>
+            <div class="tree">
+              <details open>
+                <summary>2026</summary>
+                <ul>
+                  <li><details open><summary>12 · Dec</summary>
+                    <ul><li><a href="#2026-12-04">04 · Sample entry</a></li></ul>
+                  </details></li>
+                  <li><details open><summary>11 · Nov</summary>
+                    <ul>
+                      <li><a href="#2026-11-18">18 · Sample entry</a></li>
+                      <li><a href="#2026-11-02">02 · Archive opened</a></li>
+                    </ul>
+                  </details></li>
+                </ul>
+              </details>
+            </div>
+          </aside>
+
+          <div>
+            <h1 class="sr-only">Journal</h1>
+            <!-- ===== NEW ENTRY TEMPLATE: copy from here ===== -->
+            <article class="entry" id="2026-12-04">
+              <div class="entry-head">
+                <span class="date">2026-12-04</span><span>Thu</span><span>23:41</span>
+                <span class="tag journal">Journal</span><span class="tag sample">sample</span>
+              </div>
+              <h2><a href="#2026-12-04">Write the first real entry here</a></h2>
+              <p>This is sample text. Replace it with your own writing. Short paragraphs work best: what happened, what you noticed, what's next.</p>
+              <p>A second paragraph if you need it. The width is capped so long entries stay comfortable to read.</p>
+              <div class="entry-meta">
+                <span class="tag plain">mood · —</span>
+                <span class="tag plain">weather · —</span>
+                <span class="tag plain">playing · —</span>
+              </div>
+            </article>
+            <!-- ===== to here ===== -->
+
+            <article class="entry" id="2026-11-18">
+              <div class="entry-head">
+                <span class="date">2026-11-18</span><span>Wed</span><span>07:12</span>
+                <span class="tag journal">Journal</span><span class="tag sample">sample</span>
+              </div>
+              <h2><a href="#2026-11-18">Another sample entry</a></h2>
+              <p>Keep entries newest-first; the index on the left jumps straight to each one.</p>
+            </article>
+
+            <article class="entry" id="2026-11-02">
+              <div class="entry-head">
+                <span class="date">2026-11-02</span><span>Mon</span><span>21:30</span>
+                <span class="tag journal">Journal</span>
+              </div>
+              <h2><a href="#2026-11-02">Archive opened</a></h2>
+              <p>Everything from here forward gets written down.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= TASKBAR ================= -->
+  <footer class="taskbar">
+    <span class="taskbar-label">ws/02</span>
+    <div class="tasks" data-tasks></div>
+    <span class="taskbar-right" data-uptime>session 00:00:00</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

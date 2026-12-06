@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="KSAN: a personal operating system for notes, builds and machines.">
+  <meta name="theme-color" content="#e8e7e2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="garage — ksan">
+  <meta property="og:description" content="KSAN: a personal operating system for notes, builds and machines.">
+  <meta property="og:type" content="website">
+  <title>garage — ksan</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script>try{if(sessionStorage.getItem('archive-auth')!=='1')location.replace('index.html');var d=document.documentElement,t=localStorage.getItem('archive-theme'),s=JSON.parse(localStorage.getItem('ksan.settings')||'{}');if(t)d.dataset.theme=t;if(s.accent&&s.accent!=='orange')d.dataset.accent=s.accent;if(s.motion==='reduce')d.dataset.motion='reduce'}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="garage.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <a class="brand" href="desktop.html" aria-label="KSAN home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-text">ksan</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="desktop.html">Desktop</a>
+      <a href="journal.html">Journal</a>
+      <a href="projects.html">Projects</a>
+      <a href="garage.html" aria-current="page">Garage</a>
+      <a href="os.html">OS</a>
+    </nav>
+    <div class="tray">
+      <span class="tray-status"><span class="dot"></span>nominal</span>
+      <span data-clock></span>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light or dark theme" title="Theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      </button>
+      <button class="icon-btn" type="button" data-signout aria-label="Sign out" title="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="desktop no-icons">
+    <div class="windows">
+      <section class="win span-12 g-win" aria-labelledby="g-h">
+        <div class="win-bar">
+          <span class="win-title">garage/</span>
+          <span class="win-meta" data-g-meta></span>
+          <span class="win-ctrl"><button data-min aria-label="Minimize"></button><button data-max aria-label="Maximize"></button><button data-close aria-label="Close"></button></span>
+        </div>
+        <h1 class="sr-only" id="g-h">Garage</h1>
+        <div class="g-tabs" role="tablist" aria-label="Collection" data-g-tabs>
+          <button role="tab" type="button" data-cat="owned">Owned <b data-n="owned"></b></button>
+          <button role="tab" type="button" data-cat="target">Targets <b data-n="target"></b></button>
+          <button role="tab" type="button" data-cat="dream">Dream collection <b data-n="dream"></b></button>
+        </div>
+        <div class="garage" data-garage role="tabpanel">
+          <div class="stage" data-g-stage>
+            <span class="stage-num" data-g-num aria-hidden="true">01</span>
+            <span class="stage-count" data-g-count></span>
+            <span class="stage-badge" data-g-badge></span>
+            <button class="stage-nav prev" type="button" data-g-prev aria-label="Previous vehicle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+            <div class="car" data-g-car></div>
+            <button class="stage-nav next" type="button" data-g-next aria-label="Next vehicle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            <span class="stage-hint" aria-hidden="true">← → switch · ↵ details</span>
+          </div>
+          <div class="spec" data-g-spec aria-live="polite"></div>
+        </div>
+        <div class="g-rail" data-g-rail aria-label="Vehicles in this collection"></div>
+      </section>
+    </div>
+
+    <div class="g-modal" data-g-modal hidden>
+      <div class="g-scrim" data-g-close></div>
+      <section class="win g-detail" role="dialog" aria-modal="true" aria-labelledby="g-detail-title">
+        <div class="win-bar">
+          <span class="win-title" data-g-detail-path>vehicle.info</span>
+          <span class="win-ctrl"><button data-g-close aria-label="Close details"></button></span>
+        </div>
+        <div class="win-body" data-g-detail></div>
+      </section>
+    </div>
+
+  <!-- ================= YOUR VEHICLES =================
+       One { ... } block per vehicle. Order here = order in the garage.
+       category: "owned"  = in your garage now
+                 "target" = want to buy (always shown locked, never as owned)
+                 "dream"  = long-term dream collection
+       example:  true marks a vehicle you haven't confirmed yet. It shows an
+                 EXAMPLE label. Set it to false once it's really on your list.
+       body:     "sedan" | "hatch" | "suv"     photo: "images/file.jpg" or ""
+       color:    paint colour for the drawing, e.g. "#c9ccd1" (or "")
+       status:   owned only: "operational" | "attention" | "down"
+       price / saved: target price and amount saved, in CAD. Savings you log on
+                 the page are kept in this browser and added on top of "saved".
+       Mind the commas between blocks. -->
+  <script>
+  window.GARAGE = [
+    {
+      id: "civic", category: "owned",
+      year: "2007", make: "Honda", model: "Civic", trim: "1.8L sedan · 8th gen",
+      body: "sedan", photo: "", color: "",
+      status: "operational",
+      note: "Daily driver and the test bench for most of the electrical work in the archive.",
+      specs: { "Engine": "1.8L R18 i4, SOHC i-VTEC", "Output": "140 hp", "Odometer": "~330,000 km", "Oil": "5W-30 conventional (winter)" },
+      mods: ["FM transmitter hardwired via add-a-circuit fuse tap", "Ignition switch replaced with toggle switches"],
+      needs: [
+        { item: "Front speakers dead: trace the wiring", done: false },
+        { item: "Rear speaker pops on shutdown", done: false },
+        { item: "Switch to 5W-30 for winter", done: false },
+        { item: "Ignition toggle switch install", done: true }
+      ],
+      link: "project-civic-audio.html"
+    },
+    {
+      id: "c300", category: "target", example: true,
+      year: "2015–2021", make: "Mercedes-Benz", model: "C300", trim: "W205 · sedan",
+      body: "sedan", color: "#d9dadc",
+      price: 28000, saved: 0, priority: "High", timeline: "Next 1–2 years",
+      specs: { "Engine": "2.0L turbo i4 (M274 / M264 from 2019)", "Output": "241 hp (to 2018) · 255 hp (2019+)", "Gearbox": "7G-TRONIC (2015) · 9G-TRONIC (2016+)", "Drive": "RWD or 4MATIC AWD" }
+    },
+    {
+      id: "340i", category: "target", example: true,
+      year: "2016–2019", make: "BMW", model: "340i", trim: "F30 · sedan",
+      body: "sedan", color: "#2e4a7a",
+      price: 26000, saved: 0, priority: "High", timeline: "Next 1–2 years",
+      specs: { "Engine": "3.0L turbo i6 (B58)", "Output": "320 hp · 330 lb-ft", "Gearbox": "8-speed auto or 6-speed manual", "Drive": "RWD or xDrive AWD" }
+    },
+    {
+      id: "m340i", category: "target", example: true,
+      year: "2020–2022", make: "BMW", model: "M340i", trim: "G20 · sedan (pre-LCI)",
+      body: "sedan", color: "#5b5f66",
+      price: 45000, saved: 0, priority: "Medium", timeline: "2–4 years",
+      specs: { "Engine": "3.0L turbo i6 (B58)", "Output": "382 hp · 369 lb-ft", "Gearbox": "8-speed Steptronic Sport", "Drive": "RWD or xDrive AWD" }
+    },
+    {
+      id: "c63", category: "dream", example: true,
+      year: "2015–2021", make: "Mercedes-AMG", model: "C63 S", trim: "W205 · sedan",
+      body: "sedan", color: "#3b3d42",
+      price: 55000, saved: 0, priority: "Long-term", timeline: "5+ years",
+      specs: { "Engine": "4.0L twin-turbo V8 (M177)", "Output": "503 hp · 516 lb-ft (C63 S)", "Gearbox": "AMG SPEEDSHIFT MCT 7-speed · 9-speed from 2019", "Drive": "RWD" }
+    },
+    {
+      id: "e63", category: "dream", example: true,
+      year: "2018–2023", make: "Mercedes-AMG", model: "E63 S", trim: "W213 · sedan",
+      body: "sedan", color: "#1d1f24",
+      price: 75000, saved: 0, priority: "Long-term", timeline: "5+ years",
+      specs: { "Engine": "4.0L twin-turbo V8 (M177)", "Output": "603 hp · 627 lb-ft", "Gearbox": "AMG SPEEDSHIFT MCT 9-speed", "Drive": "4MATIC+ AWD" }
+    }
+  ];
+  </script>
+</main>
+
+  <!-- ================= TASKBAR ================= -->
+  <footer class="taskbar">
+    <span class="taskbar-label">ws/04</span>
+    <div class="tasks" data-tasks></div>
+    <span class="taskbar-right" data-uptime>session 00:00:00</span>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="garage.js" defer></script>
+</body>
+</html>

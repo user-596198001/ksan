@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="KSAN: a personal operating system for notes, builds and machines.">
+  <meta name="theme-color" content="#e8e7e2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="desktop — ksan">
+  <meta property="og:description" content="KSAN: a personal operating system for notes, builds and machines.">
+  <meta property="og:type" content="website">
+  <title>desktop — ksan</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script>try{if(sessionStorage.getItem('archive-auth')!=='1')location.replace('index.html');var d=document.documentElement,t=localStorage.getItem('archive-theme'),s=JSON.parse(localStorage.getItem('ksan.settings')||'{}');if(t)d.dataset.theme=t;if(s.accent&&s.accent!=='orange')d.dataset.accent=s.accent;if(s.motion==='reduce')d.dataset.motion='reduce'}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <a class="brand" href="desktop.html" aria-label="KSAN home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-text">ksan</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="desktop.html" aria-current="page">Desktop</a>
+      <a href="journal.html">Journal</a>
+      <a href="projects.html">Projects</a>
+      <a href="garage.html">Garage</a>
+      <a href="os.html">OS</a>
+    </nav>
+    <div class="tray">
+      <span class="tray-status"><span class="dot"></span>nominal</span>
+      <span data-clock></span>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light or dark theme" title="Theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+      </button>
+      <button class="icon-btn" type="button" data-signout aria-label="Sign out" title="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="desktop">
+    <nav class="icons" aria-label="Shortcuts">
+      <a class="d-icon" href="journal.html">
+        <span class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12.5 8H16M12.5 12H16"/></svg></span>journal/
+      </a>
+      <a class="d-icon" href="projects.html">
+        <span class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg></span>projects/
+      </a>
+      <a class="d-icon" href="garage.html">
+        <span class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-3.5L5.5 8h11l3.5 4.5V16z"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></svg></span>garage/
+      </a>
+      <a class="d-icon" href="os.html">
+        <span class="d-tile accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>ksan.os
+      </a>
+      <a class="d-icon" href="#whoami">
+        <span class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 10 3 2-3 2M12 15h5"/></svg></span>readme
+      </a>
+      <a class="d-icon" href="not_found.html">
+        <span class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>trash
+      </a>
+    </nav>
+
+    <div class="windows">
+
+      <section class="win span-8" id="whoami">
+        <div class="win-bar">
+          <span class="win-title">whoami</span>
+          <span class="win-meta">~/home</span>
+          <span class="win-ctrl"><button data-min aria-label="Minimize"></button><button data-max aria-label="Maximize"></button><button data-close aria-label="Close"></button></span>
+        </div>
+        <div class="win-body">
+          <p class="prompt"><b>operator@ksan</b>:~$ whoami<span class="caret"></span></p>
+          <h1 class="display">A personal archive of notes, logs &amp; builds.</h1>
+          <p class="lede">Avionics technology student, former flight attendant, and habitual tinkerer. This is where the journal lives and where every build gets wired, repaired and written down.</p>
+          <div class="actions">
+            <a class="btn primary" href="os.html">Launch KSAN OS <span class="kbd">→</span></a>
+            <a class="btn" href="journal.html">Open journal</a>
+            <a class="btn" href="projects.html">Browse projects</a>
+          </div>
+        </div>
+      </section>
+      <section class="win span-4">
+        <div class="win-bar">
+          <span class="win-title">system.info</span>
+          <span class="win-ctrl"><button data-min aria-label="Minimize"></button><button data-max aria-label="Maximize"></button><button data-close aria-label="Close"></button></span>
+        </div>
+        <div class="win-body">
+          <dl class="kv">
+            <dt>Status</dt>   <dd><span class="dot"></span>All systems nominal</dd>
+            <dt>Focus</dt>    <dd>Avionics coursework</dd>
+            <dt>Building</dt> <dd>Landing gear system, v2</dd>
+            <dt>Garage</dt>   <dd>1 owned · 3 targets</dd>
+            <dt>Updated</dt>  <dd class="mono">2026-12-06</dd>
+          </dl>
+        </div>
+      </section>
+      <section class="win span-8">
+        <div class="win-bar">
+          <span class="win-title">recent.log</span>
+          <span class="win-meta">tail -n 5</span>
+          <span class="win-ctrl"><button data-min aria-label="Minimize"></button><button data-max aria-label="Maximize"></button><button data-close aria-label="Close"></button></span>
+        </div>
+        <div class="win-body">
+          <ul class="log">
+            <li><a href="project-majin-cb.html"><time>2026-12</time><span class="tag project">Project</span><span class="t">M.A.J.I.N CB: v2 upgrade planned</span><span class="arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="garage.html"><time>2026-12</time><span class="tag project">Garage</span><span class="t">Garage: targets & dream collection added</span><span class="arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="project-civic-audio.html"><time>2026-11</time><span class="tag project">Project</span><span class="t">Civic: front speakers under diagnosis</span><span class="arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="project-portable-ac.html"><time>2026-11</time><span class="tag project">Project</span><span class="t">Portable AC: no-power fault logged</span><span class="arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="journal.html"><time>2026-11</time><span class="tag journal">Journal</span><span class="t">Journal opened</span><span class="arrow" aria-hidden="true">→</span></a></li>
+          </ul>
+        </div>
+      </section>
+      <section class="win span-4">
+        <div class="win-bar">
+          <span class="win-title">projects/</span>
+          <span class="win-ctrl"><button data-min aria-label="Minimize"></button><button data-max aria-label="Maximize"></button><button data-close aria-label="Close"></button></span>
+        </div>
+        <div class="win-body">
+          <ul class="mini">
+            <li><a href="project-majin-cb.html"><div class="row"><b>M.A.J.I.N CB</b><span class="pill active">Active</span></div><p>ESP32 landing gear position, actuation and warning system, housed in a 3D-printed F-22 model.</p></a></li>
+            <li><a href="project-portable-ac.html"><div class="row"><b>Portable AC repair</b><span class="pill paused">Paused</span></div><p>A found 10,000 BTU inverter dual-hose portable AC that shows no power when plugged in.</p></a></li>
+            <li><a href="project-civic-audio.html"><div class="row"><b>Civic audio & wiring</b><span class="pill active">Ongoing</span></div><p>Audio and wiring work on a 2007 Civic: hardwired FM transmitter, toggle-switch ignition, speaker faults.</p></a></li>
+          </ul>
+        </div>
+        <div class="win-foot"><span>3 items</span><a href="projects.html">open folder →</a></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= TASKBAR ================= -->
+  <footer class="taskbar">
+    <span class="taskbar-label">ws/01</span>
+    <div class="tasks" data-tasks></div>
+    <span class="taskbar-right" data-uptime>session 00:00:00</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

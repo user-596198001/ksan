@@ -1,0 +1,291 @@
+/* KSAN garage — owned vehicles, locked acquisition targets and the dream collection.
+   Vehicle data lives at the bottom of garage.html (window.GARAGE). */
+(function () {
+  var root = document.querySelector('[data-garage]');
+  var DATA = window.GARAGE;
+  if (!root || !DATA || !DATA.length) return;
+
+  var $ = function (sel, el) { return (el || document).querySelector(sel); };
+  var $$ = function (sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function money(n) { return 'CA$' + Math.round(n).toLocaleString('en-CA'); }
+  function store(k, v) {
+    try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; }
+  }
+
+  /* ---------- savings (logged in this browser, added to "saved" in the data) ---------- */
+  var logged = store('ksan.garage.saved') || {};
+  function saved(c) { return (+c.saved || 0) + (+logged[c.id] || 0); }
+  function progress(c) { return c.price ? Math.min(100, Math.round(saved(c) / c.price * 100)) : 0; }
+  function isLocked(c) { return c.category !== 'owned'; }
+
+  /* ---------- side-profile drawings (front of the car on the right) ---------- */
+  var SHAPES = {
+    sedan: {
+      body: 'M40 160 L40 135 Q42 120 70 115 L180 105 Q215 70 260 62 L360 60 Q400 62 440 100 L520 108 Q556 112 560 135 L560 160 Q560 168 550 168 L500 168 A40 40 0 0 0 420 168 L180 168 A40 40 0 0 0 100 168 L50 168 Q40 168 40 160 Z',
+      glass: 'M197 104 Q226 76 262 70 L300 69 L300 104 Z M310 69 L358 68 Q392 72 420 103 L310 104 Z',
+      lines: 'M70 128 L540 124 M305 106 L305 166 M200 106 L200 160',
+      lampF: [536, 115, 20, 8], lampR: [40, 123, 8, 12], wheels: [140, 460], r: 34, wy: 168
+    },
+    hatch: {
+      body: 'M45 160 L45 120 Q48 95 75 88 L120 70 Q150 58 200 56 L330 56 Q380 60 430 98 L515 106 Q552 110 556 135 L556 160 Q556 168 546 168 L500 168 A40 40 0 0 0 420 168 L180 168 A40 40 0 0 0 100 168 L55 168 Q45 168 45 160 Z',
+      glass: 'M95 96 L130 72 Q160 64 200 63 L250 63 L250 98 Z M260 63 L328 63 Q370 67 410 98 L260 99 Z',
+      lines: 'M60 126 L540 124 M255 100 L255 166',
+      lampF: [532, 113, 20, 8], lampR: [45, 104, 7, 16], wheels: [140, 460], r: 34, wy: 168
+    },
+    suv: {
+      body: 'M40 160 L40 105 Q42 90 60 86 L100 80 L140 50 Q150 44 170 44 L380 44 Q400 46 420 62 L460 92 L530 100 Q556 104 560 125 L560 160 Q560 168 550 168 L505 168 A44 44 0 0 0 417 168 L183 168 A44 44 0 0 0 95 168 L50 168 Q40 168 40 160 Z',
+      glass: 'M110 84 L145 55 L255 55 L255 88 Z M265 55 L375 55 Q392 57 405 68 L438 92 L265 92 Z',
+      lines: 'M50 114 L548 112 M260 94 L260 166',
+      lampF: [538, 106, 20, 9], lampR: [40, 98, 8, 18], wheels: [139, 461], r: 37, wy: 168
+    }
+  };
+  var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  var STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg>';
+
+  function carSVG(type, mini) {
+    var s = SHAPES[type] || SHAPES.sedan, out = '<svg viewBox="0 0 600 220" aria-hidden="true" focusable="false">';
+    if (!mini) out += '<ellipse class="shadow" cx="300" cy="' + (s.wy + s.r + 2) + '" rx="255" ry="9"/>';
+    out += '<path class="body" d="' + s.body + '"/><path class="glass" d="' + s.glass + '"/><path class="lines" d="' + s.lines + '"/>';
+    out += '<rect class="lamp-f" x="' + s.lampF[0] + '" y="' + s.lampF[1] + '" width="' + s.lampF[2] + '" height="' + s.lampF[3] + '" rx="3"/>';
+    out += '<rect class="lamp-r" x="' + s.lampR[0] + '" y="' + s.lampR[1] + '" width="' + s.lampR[2] + '" height="' + s.lampR[3] + '" rx="2"/>';
+    s.wheels.forEach(function (x) {
+      var y = s.wy, sp = '';
+      for (var k = 0; k < 5; k++) {
+        var a = k * 72 * Math.PI / 180;
+        sp += 'M' + (x + 5 * Math.cos(a)).toFixed(1) + ' ' + (y + 5 * Math.sin(a)).toFixed(1) + ' L' + (x + s.r * .5 * Math.cos(a)).toFixed(1) + ' ' + (y + s.r * .5 * Math.sin(a)).toFixed(1) + ' ';
+      }
+      out += '<g class="wheel"><circle class="tire" cx="' + x + '" cy="' + y + '" r="' + s.r + '"/><circle class="rim" cx="' + x + '" cy="' + y + '" r="' + (s.r * .58).toFixed(1) + '"/><path class="spokes" d="' + sp + '"/></g>';
+    });
+    return out + '</svg>';
+  }
+  function visual(c, mini) {
+    if (c.photo) return '<img class="car-photo" src="' + esc(c.photo) + '" alt="' + esc(c.year + ' ' + c.make + ' ' + c.model) + '" loading="lazy" decoding="async">';
+    return carSVG(c.body, mini);
+  }
+
+  /* ---------- state ---------- */
+  var CATS = ['owned', 'target', 'dream'];
+  var LABEL = { owned: 'Owned', target: 'Target', dream: 'Dream' };
+  var STATUS = { operational: ['active', 'Operational'], attention: ['paused', 'Needs attention'], down: ['down', 'Out of service'] };
+  var byCat = {};
+  CATS.forEach(function (k) { byCat[k] = DATA.filter(function (c) { return (c.category || 'owned') === k; }); });
+  var cat = (location.hash || '').replace('#', '');
+  if (CATS.indexOf(cat) < 0) cat = byCat.owned.length ? 'owned' : 'target';
+  var idx = 0;
+  var list = function () { return byCat[cat]; };
+
+  $$('[data-n]').forEach(function (b) { b.textContent = byCat[b.dataset.n].length; });
+  var meta = $('[data-g-meta]');
+  if (meta) {
+    var ok = byCat.owned.filter(function (c) { return c.status === 'operational'; }).length;
+    meta.textContent = byCat.owned.length + ' owned · ' + ok + ' operational · ' + byCat.target.length + ' targets';
+  }
+
+  /* ---------- tabs ---------- */
+  var tabs = $$('[data-g-tabs] [role=tab]');
+  function setCat(k, focus) {
+    if (!byCat[k].length) return;
+    cat = k; idx = 0;
+    tabs.forEach(function (t) {
+      var on = t.dataset.cat === k;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    try { history.replaceState(null, '', '#' + k); } catch (e) {}
+    buildRail();
+    render(0);
+  }
+  tabs.forEach(function (t, i) {
+    if (!byCat[t.dataset.cat].length) t.disabled = true;
+    t.addEventListener('click', function () { setCat(t.dataset.cat); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault(); e.stopPropagation();
+      var j = i;
+      do { j = (j + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length; } while (tabs[j].disabled && j !== i);
+      setCat(tabs[j].dataset.cat, true);
+    });
+  });
+
+  /* ---------- rail of cards ---------- */
+  var rail = $('[data-g-rail]');
+  function railCard(c, i) {
+    var locked = isLocked(c);
+    var foot = locked
+      ? '<span class="gc-prog"><i style="width:' + progress(c) + '%"></i></span><span class="gc-sub">' + progress(c) + '% · ' + esc(c.priority || '') + '</span>'
+      : '<span class="gc-sub"><span class="sdot is-' + esc(c.status) + '"></span>' + esc((STATUS[c.status] || STATUS.operational)[1]) + '</span>';
+    return '<button type="button" class="gcard ' + (locked ? 'is-locked is-' + c.category : '') + (progress(c) >= 100 && locked ? ' is-ready' : '') + '" data-i="' + i + '">' +
+      '<span class="gc-art">' + visual(c, true) + (locked ? '<span class="gc-lock">' + (c.category === 'dream' ? STAR : LOCK) + '</span>' : '') + '</span>' +
+      '<span class="gc-name"><b>' + esc(c.make) + ' ' + esc(c.model) + '</b><span>' + esc(c.year) + (c.example ? ' · example' : '') + '</span></span>' + foot + '</button>';
+  }
+  function buildRail() {
+    rail.innerHTML = list().map(railCard).join('');
+    $$('.gcard', rail).forEach(function (b) {
+      b.addEventListener('click', function () { var i = +b.dataset.i; if (i !== idx) { var d = i > idx ? 1 : -1; idx = i; render(d); } });
+      b.addEventListener('dblclick', function () { openDetail(); });
+    });
+  }
+
+  /* ---------- stage + spec panel ---------- */
+  function kv(obj) {
+    if (!obj) return '';
+    return '<dl class="kv">' + Object.keys(obj).map(function (k) { return '<dt>' + esc(k) + '</dt><dd>' + esc(obj[k]) + '</dd>'; }).join('') + '</dl>';
+  }
+  function progressBlock(c, big) {
+    var p = progress(c);
+    return '<div class="g-progress' + (big ? ' big' : '') + '"><div class="row"><span class="label">Acquisition progress</span><b>' + p + '%</b></div>' +
+      '<div class="bar-track" role="progressbar" aria-label="Acquisition progress" aria-valuenow="' + p + '" aria-valuemin="0" aria-valuemax="100"><i data-w="' + p + '"></i></div>' +
+      '<div class="row muted"><span>' + money(saved(c)) + ' saved</span><span>target ' + money(c.price || 0) + '</span></div></div>';
+  }
+  function specHTML(c) {
+    var h = '';
+    if (!isLocked(c)) {
+      var st = STATUS[c.status] || STATUS.operational;
+      h += '<div class="spec-name"><span class="label">' + esc(c.year) + ' · ' + esc(c.make) + '</span><h2>' + esc(c.model) + '</h2><p>' + esc(c.trim) + '</p></div>';
+      h += '<div class="chips"><span class="pill ' + st[0] + '">' + st[1] + '</span><span class="chip">Owned</span></div>';
+      if (c.note) h += '<p class="g-note">' + esc(c.note) + '</p>';
+      h += kv(c.specs);
+      var open = (c.needs || []).filter(function (n) { return !n.done; }).length;
+      h += '<div><span class="label">Needs · ' + open + ' open</span><ul class="needs">' +
+        (c.needs || []).map(function (n) { return '<li class="' + (n.done ? 'done' : '') + '">' + esc(n.item) + '</li>'; }).join('') + '</ul></div>';
+    } else {
+      h += '<div class="spec-name"><span class="label">' + (c.category === 'dream' ? 'Dream · ' : 'Target · ') + esc(c.year) + '</span><h2>' + esc(c.make) + ' ' + esc(c.model) + '</h2><p>' + esc(c.trim) + '</p></div>';
+      h += '<div class="chips"><span class="chip lock">' + (c.category === 'dream' ? STAR + 'Dream' : LOCK + 'Locked · not owned') + '</span>' +
+        '<span class="chip">Priority: ' + esc(c.priority || '—') + '</span><span class="chip">' + esc(c.timeline || '—') + '</span>' +
+        (c.example ? '<span class="chip example">Example target</span>' : '') + '</div>';
+      h += progressBlock(c);
+      h += kv(c.specs);
+    }
+    h += '<div class="actions g-actions"><button class="btn" type="button" data-g-open>Full details <span class="kbd">↵</span></button>' +
+      (c.link ? '<a class="btn" href="' + esc(c.link) + '">Build log →</a>' : '') + '</div>';
+    return h;
+  }
+  function fillBars(el) {
+    requestAnimationFrame(function () { $$('[data-w]', el).forEach(function (i) { i.style.width = i.dataset.w + '%'; }); });
+  }
+  function render(dir) {
+    var c = list()[idx], locked = isLocked(c), n = list().length;
+    $('[data-g-num]').textContent = pad2(idx + 1);
+    $('[data-g-count]').textContent = LABEL[cat].toUpperCase() + ' ' + pad2(idx + 1) + ' / ' + pad2(n);
+    $('[data-g-badge]').innerHTML = locked ? (c.category === 'dream' ? STAR + 'Dream collection' : LOCK + 'Locked') : '';
+    $('[data-g-badge]').hidden = !locked;
+    var stage = $('[data-g-stage]');
+    stage.dataset.cat = cat;
+    $('[data-g-prev]').disabled = $('[data-g-next]').disabled = n < 2;
+
+    var car = $('[data-g-car]');
+    car.className = 'car' + (locked ? ' is-locked is-' + c.category : '') + (locked && progress(c) >= 100 ? ' is-ready' : '');
+    if (c.color) car.style.setProperty('--paint', c.color); else car.style.removeProperty('--paint');
+    car.innerHTML = visual(c) + (locked ? '<span class="car-lock">' + (c.category === 'dream' ? STAR : LOCK) + '</span>' : '');
+    if (dir && !reduce) { void car.offsetWidth; car.classList.add(dir > 0 ? 'in-next' : 'in-prev'); }
+
+    var spec = $('[data-g-spec]');
+    spec.innerHTML = specHTML(c);
+    if (!reduce) { spec.classList.remove('in'); void spec.offsetWidth; spec.classList.add('in'); }
+    fillBars(spec);
+    $('[data-g-open]', spec).addEventListener('click', openDetail);
+    $$('.gcard', rail).forEach(function (b, i) { b.setAttribute('aria-current', i === idx ? 'true' : 'false'); });
+  }
+  function step(d) { var n = list().length; if (n < 2) return; idx = (idx + d + n) % n; render(d); }
+  $('[data-g-prev]').addEventListener('click', function () { step(-1); });
+  $('[data-g-next]').addEventListener('click', function () { step(1); });
+
+  /* ---------- detail window ---------- */
+  var modal = $('[data-g-modal]'), detail = $('[data-g-detail]'), lastFocus = null;
+  function detailHTML(c) {
+    var locked = isLocked(c), h = '<div class="gd-hero ' + (locked ? 'is-locked is-' + c.category : '') + '"' + (c.color ? ' style="--paint:' + esc(c.color) + '"' : '') + '><div class="car">' + visual(c) + '</div></div>';
+    h += '<div class="gd-head"><div><span class="label">' + esc(LABEL[c.category || 'owned']) + ' · ' + esc(c.year) + '</span><h2 id="g-detail-title">' + esc(c.make) + ' ' + esc(c.model) + '</h2><p class="muted">' + esc(c.trim) + '</p></div>';
+    h += locked ? '<span class="chip lock">' + (c.category === 'dream' ? STAR + 'Dream' : LOCK + 'Not owned') + '</span>' : '<span class="pill ' + (STATUS[c.status] || STATUS.operational)[0] + '">' + (STATUS[c.status] || STATUS.operational)[1] + '</span>';
+    h += '</div><div class="gd-grid"><div><span class="label">Specifications</span>' + kv(c.specs) + '</div><div>';
+    if (locked) {
+      h += progressBlock(c, true);
+      h += '<dl class="kv"><dt>Priority</dt><dd>' + esc(c.priority || '—') + '</dd><dt>Timeline</dt><dd>' + esc(c.timeline || '—') + '</dd><dt>Status</dt><dd>' + (progress(c) >= 100 ? 'Target reached. Mark it owned in garage.html once bought.' : 'Saving') + '</dd></dl>';
+      h += '<form class="g-log" data-g-log novalidate><label class="label" for="g-amt">Log savings (CAD)</label><div class="row"><input class="input" id="g-amt" name="amt" type="number" inputmode="decimal" min="0" max="1000000" step="50" placeholder="e.g. 500"><button class="btn primary" type="submit">Add</button><button class="btn" type="button" data-g-reset>Reset</button></div><p class="g-msg" data-g-msg aria-live="polite"></p></form>';
+      if (c.example) h += '<p class="g-fine">Example target: listed as an idea, not a confirmed purchase plan. Prices are rough used-market targets; edit them in garage.html.</p>';
+    } else {
+      if (c.note) h += '<p class="g-note">' + esc(c.note) + '</p>';
+      h += '<span class="label">Modifications</span><ul class="needs mods">' + (c.mods || []).map(function (m) { return '<li class="done">' + esc(m) + '</li>'; }).join('') + '</ul>';
+      h += '<span class="label">Needs</span><ul class="needs">' + (c.needs || []).map(function (n) { return '<li class="' + (n.done ? 'done' : '') + '">' + esc(n.item) + '</li>'; }).join('') + '</ul>';
+    }
+    return h + '</div></div>';
+  }
+  function openDetail() {
+    var c = list()[idx];
+    lastFocus = document.activeElement;
+    $('[data-g-detail-path]').textContent = '~/garage/' + (c.id || 'vehicle') + '.info';
+    modal.hidden = false;
+    document.body.classList.add('g-modal-open');
+    paintDetail(c);
+    $('.g-detail [data-g-close]').focus();
+  }
+  function paintDetail(c) {
+    detail.innerHTML = detailHTML(c);
+    fillBars(detail);
+    var form = $('[data-g-log]', detail);
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = $('[data-g-msg]', form), v = parseFloat(form.amt.value);
+      if (!isFinite(v) || v <= 0 || v > 1000000) { msg.textContent = 'Enter an amount between 1 and 1,000,000.'; form.amt.focus(); return; }
+      var before = progress(c);
+      logged[c.id] = Math.round(((+logged[c.id] || 0) + v) * 100) / 100;
+      store('ksan.garage.saved', logged);
+      paintDetail(c); buildRail(); render(0);
+      $('[data-g-msg]', detail).textContent = money(v) + ' logged.';
+      $('#g-amt').focus();
+      if (before < 100 && progress(c) >= 100) unlock();
+    });
+    $('[data-g-reset]', form).addEventListener('click', function () {
+      delete logged[c.id]; store('ksan.garage.saved', logged);
+      paintDetail(c); buildRail(); render(0);
+      $('[data-g-msg]', detail).textContent = 'Logged savings cleared.';
+    });
+  }
+  function closeDetail() {
+    modal.hidden = true;
+    document.body.classList.remove('g-modal-open');
+    if (lastFocus) lastFocus.focus();
+  }
+  $$('[data-g-close]').forEach(function (b) { b.addEventListener('click', closeDetail); });
+
+  /* unlock animation: plays when logged savings reach the target */
+  function unlock() {
+    var hero = $('.gd-hero', detail);
+    if (!hero || reduce) return;
+    hero.classList.add('unlocking');
+    var burst = document.createElement('span');
+    burst.className = 'unlock-burst';
+    burst.innerHTML = LOCK + '<b>Target reached</b>';
+    hero.appendChild(burst);
+    setTimeout(function () { burst.remove(); hero.classList.remove('unlocking'); }, 2200);
+  }
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (!modal.hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); closeDetail(); }
+      if (e.key === 'Tab') {   /* keep focus inside the dialog */
+        var f = $$('button, input, a[href]', $('.g-detail')).filter(function (x) { return !x.disabled && x.offsetParent; });
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+      return;
+    }
+    if (/input|textarea|select/i.test(e.target.tagName) || e.target.getAttribute('role') === 'tab') return;
+    if (e.key === 'ArrowRight') step(1);
+    else if (e.key === 'ArrowLeft') step(-1);
+    else if (e.key === 'Enter' && e.target === document.body) openDetail();
+  });
+
+  setCat(cat);
+})();

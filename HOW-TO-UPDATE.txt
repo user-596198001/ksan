@@ -1,0 +1,75 @@
+KSAN: how to update your site
+=============================
+
+FILES
+  index.html              sign-in page (the entrance)
+  desktop.html            main desktop after signing in
+  journal.html            journal entries
+  projects.html           project cards
+  project-*.html          one write-up per project
+  post.html               blank template for a new project page (not linked)
+  garage.html             vehicle collection; your cars are listed at the bottom
+  os.html                 KSAN OS (desktop with apps, widgets and dock)
+  os-data.js              ALL text the OS apps show: profile, projects, milestones,
+                          library notes, aviation reference, gallery, maxims, resume
+  not_found.html          404 page for Neocities
+  404.html                the same 404 page for GitHub Pages (keep both in sync)
+  .nojekyll, README.md    GitHub Pages setup (README has step-by-step instructions)
+  style.css               shared styles; colours at the top (:root)
+  garage.css / garage.js  garage only
+  os.css / os.js          OS only
+  script.js               sign-in, theme, clock, window buttons (all pages)
+  favicon.svg, robots.txt
+
+SIGNING IN
+  Username: admin    Password: 1234
+  IMPORTANT: this is a lock on the front door, not a safe. The check runs in
+  the visitor's browser, so anyone technical can still read the pages. For
+  real protection, put the site behind Cloudflare Access (free) or similar.
+  To change the password: hash it with SHA-256 and replace PASS_HASH in
+  script.js (USER_HASH for the username).
+
+JOURNAL
+  Copy the block between "NEW ENTRY TEMPLATE" and "to here" in journal.html,
+  paste it above the newest entry, change id/date/title/text, and add a
+  matching link in the sidebar index. Delete the two sample entries.
+
+PROJECTS
+  Project text appears in two places:
+    1. the static pages: projects.html + project-*.html
+    2. the OS Projects Hub: the projects list in os-data.js
+  Progress = phases marked done. Mark phases "done", "now" or "" (not started).
+
+GARAGE
+  Open garage.html and scroll to "YOUR VEHICLES".
+    category  "owned" | "target" | "dream"
+              Targets and dream cars are always drawn locked, never as owned.
+              When you buy one, change its category to "owned" and add status,
+              specs, mods and needs.
+    example   true shows an EXAMPLE label. All targets ship as examples;
+              set false once a car is really on your list.
+    price / saved   CAD. Savings logged on the page stay in that browser.
+    photo     "images/file.jpg" replaces the drawing with your own photo.
+  Reaching 100% plays an unlock animation; the car still stays "not owned"
+  until you change its category.
+
+KSAN OS
+  Text: edit os-data.js (keep the quotes and commas).
+    ~X~ draws an overbar (Boolean NOT), e.g. S · ~N~
+    profile.email  set it to turn on the Contact app
+    media[].src    set to "images/file.jpg" to show a real photo
+  Everything a visitor creates (tasks, notes, events, countdowns, settings,
+  achievements) is saved in their own browser only. Settings > Data can
+  export or reset it.
+  Weather uses Open-Meteo (free, no key). A visitor picks a city or uses
+  their own location; nothing is set by default.
+  Shortcuts: Ctrl K (palette), / (palette), Esc (close window),
+  right-click desktop (menu), Alt Shift N (new note).
+
+ACCENT COLOUR
+  Visitors can change it in OS > Settings. The default lives in style.css
+  (:root --accent). Extra accents are defined under "KSAN additions".
+
+NOTES
+  All links are relative: open index.html straight from your computer to
+  preview changes before uploading.
