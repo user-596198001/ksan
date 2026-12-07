@@ -1,6 +1,25 @@
 KSAN — changelog
 ================
 
+v2.1 (Dec 6, 2026) — terminal
+- KSAN OS now opens straight to the terminal.
+- New ksh 2.0 engine (terminal.js): pipes, redirects (> >>), && || ;,
+  variables, aliases, history (!!, !n, Ctrl+R), tab completion, scripts,
+  globbing, "did you mean", clickable output, 4 colour themes, text size,
+  a built-in editor, and a virtual file system (/home, /apps, /etc, /proc,
+  /var/log, /tmp) built from your site data with your own files saved.
+- 136 commands across shell, system, files, text, productivity, data,
+  engineering, aviation, network and fun. Highlights: METAR decoder,
+  crosswind, density altitude, ISA, unit converter, phonetic speller,
+  squawk codes, ATA reference, truth tables with overbars, calculator,
+  Ohm's law, voltage divider, LED resistor, resistor colour code both
+  ways, base conversion, SHA-256, gear-project pin map, ASCII radar sweep,
+  live top, timers, reminders, agenda, todo, notes, garage, projects.
+- eBank: a hidden budget and accounts window that opens only from the
+  terminal (`ebank`). Cards (last 4 digits), balances, credit use, monthly
+  budget, spending log and an income calendar.
+
+
 v2 (Dec 6, 2026)
 - Entrance: new splash before the sign-in. Radar sweep, range rings, HUD
   corners with live UTC, boot log, scrambling KSAN wordmark, pointer

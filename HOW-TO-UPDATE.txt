@@ -11,6 +11,7 @@ FILES
   ksan-config.js          YOUR TOP PRIORITY (shown on both desktops)
   garage-data.js          your vehicles (garage page + OS Garage app)
   radar.js                radar scope (radar project page + OS Radar app)
+  terminal.js             the ksh terminal (KSAN OS opens straight to it)
   splash.css              entrance splash before the sign-in
   garage.html             vehicle collection; your cars are listed at the bottom
   os.html                 KSAN OS (desktop with apps, widgets and dock)
@@ -84,6 +85,29 @@ KSAN OS
   WebSocket that sends "angle,distance" per step, and type its address
   (ws://...) into the app. Browsers block ws:// from an https page, so
   for live mode open KSAN locally or over http.
+
+TERMINAL (ksh)
+  KSAN OS opens to the terminal. Type `help` for every command (136),
+  `tour` for a walkthrough and `man <command>` for details.
+  It works like a real shell: Tab completes, Up/Down for history,
+  Ctrl+R searches history, Ctrl+C stops a running command, Ctrl+L clears,
+  `cmd | grep x` pipes, `cmd > file` / `>> file` saves output, `a && b`
+  chains, `export NAME=x` sets $NAME, `alias ll='ls -l'` makes shortcuts,
+  `source file` runs a script, `edit file` opens the built-in editor.
+  Files: ~/projects, ~/garage and ~/library are read-only views of your
+  site data; ~/notes is your Quick Notes; anything else you create in ~
+  is saved in this browser.
+
+eBANK (terminal only)
+  Type `ebank` in the terminal to open it. It never appears in the dock,
+  launcher or search. Add accounts and cards (last 4 digits only, never
+  full numbers), balances and credit limits, a monthly budget, spending,
+  and expected income (one-time, weekly, every 2 weeks, 15th & month-end,
+  monthly) shown on a calendar. `ebank summary`, `ebank next` and
+  `ebank accounts` print it in the terminal; `agenda` includes paydays.
+  IMPORTANT: eBank data is stored only in the browser you typed it into.
+  It is not encrypted and not hidden from anyone using that browser, and
+  it never reaches GitHub. Clearing site data erases it.
 
 ACCENT COLOUR
   Visitors can change it in OS > Settings. The default lives in style.css

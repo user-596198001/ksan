@@ -54,6 +54,7 @@
     }
     return H.map(function (x) { return (x >>> 0).toString(16).padStart(8, '0'); }).join('');
   }
+  window.ksanSha256 = function (t) { return sha256(t); };
   function sha256(text) {
     if (window.crypto && crypto.subtle && window.isSecureContext) {
       return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
