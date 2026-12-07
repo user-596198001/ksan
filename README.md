@@ -1,4 +1,4 @@
-# KSAN
+make this short & sweet# KSAN
 
 A personal operating system for notes, builds and machines: plain HTML, CSS
 and JavaScript, no build step. Works on GitHub Pages, Neocities or any static host.
