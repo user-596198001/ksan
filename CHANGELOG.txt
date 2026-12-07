@@ -1,5 +1,35 @@
-KSAN — changelog (Dec 2026)
-===========================
+KSAN — changelog
+================
+
+v2 (Dec 6, 2026)
+- Entrance: new splash before the sign-in. Radar sweep, range rings, HUD
+  corners with live UTC, boot log, scrambling KSAN wordmark, pointer
+  crosshair. Press Enter or click to reach the sign-in.
+- Sign-in works on plain http:// too (fallback hashing).
+- Top priority: new panel on the desktop and the OS desktop, also on the
+  lock screen and in the terminal. Set it in ksan-config.js.
+- Garage: Operational / Non-operational / Targets / Dream tabs. Added the
+  1998 Camry LE (operational), Civic (down: alternator) and 2009 328i
+  (down: valve cover gasket, steering rack) with locations. Short-term
+  targets: C300 W205 and 320i F30 2.0T with cream/white interior. Vehicle
+  data moved to garage-data.js.
+- Projects: portable AC removed; Civic audio & wiring marked complete;
+  new ESP32 sweeping radar project with a live simulated scope.
+- Resume: placeholder rows ready to fill in.
+- KSAN OS:
+  · 4 workspaces (taskbar switcher, Ctrl Alt arrows / 1-4, move windows)
+  · window snapping to left / right / full with a preview
+  · overview of all windows (F3), Alt+` window switcher
+  · title-bar menu, lock screen (+ optional idle lock), boot sequence
+  · launcher with all apps, keyboard-shortcut sheet (?)
+  · new apps: Radar (simulated or live via WebSocket), Bench (resistor
+    colour code, Ohm's law, voltage divider, LED resistor), Focus timer,
+    Sketch pad, Garage status board
+  · palette now finds projects and vehicles; new terminal commands
+    (garage, priority, ws, lock, overview)
+- GitHub Pages ready: 404.html, .nojekyll, README with setup steps.
+
+v1 (Dec 2026)
 
 Identity
 - Rebranded to KSAN everywhere; no personal name in any title, metadata,

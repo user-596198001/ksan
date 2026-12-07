@@ -48,7 +48,7 @@
   function emit(ev, data) { (bus[ev] || []).forEach(function (fn) { try { fn(data); } catch (e) { console.error(e); } }); }
 
   /* ================================================================ settings */
-  var DEFAULTS = { wallpaper: 'dots', accent: 'orange', clock24: true, plane: true, bigClock: true, icons: true, motion: 'auto', units: 'metric', weather: null };
+  var DEFAULTS = { idleLock: false, wallpaper: 'dots', accent: 'orange', clock24: true, plane: true, bigClock: true, icons: true, motion: 'auto', units: 'metric', weather: null };
   var S = Object.assign({}, DEFAULTS, store('ksan.settings') || {});
   function saveSettings() { store('ksan.settings', S); applySettings(); emit('settings'); }
   function reduced() { return S.motion === 'reduce' || window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
@@ -107,6 +107,14 @@
     cloud: '<path d="M7 18.5a4.5 4.5 0 0 1-.4-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18.5z"/>',
     pulse: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
     quote: '<path d="M7 11h4v6H5v-4a6 6 0 0 1 3-5M15 11h4v6h-6v-4a6 6 0 0 1 3-5"/>',
+    radar: '<path d="M3 18a9 9 0 0 1 18 0"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="m12 18 6-8"/><circle cx="15.5" cy="13" r="1" fill="currentColor"/>',
+    bench: '<rect x="4" y="9" width="16" height="6" rx="3"/><path d="M1.5 12H4M20 12h2.5M8 9v6M11 9v6M14 9v6"/>',
+    focus: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M9.5 2.5h5"/>',
+    sketch: '<path d="m4 20 3.5-1 11-11-2.5-2.5-11 11z"/><path d="m14.5 6 2.5 2.5"/>',
+    pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
     grip: '<circle cx="9" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="17" r="1" fill="currentColor"/><circle cx="15" cy="17" r="1" fill="currentColor"/>',
   };
   function icon(n, cls) {
@@ -189,6 +197,25 @@
   var positions = store('ksan.winpos') || {};
   var recent = store('ksan.recent') || [];
   var mobile = function () { return window.matchMedia('(max-width: 760px)').matches; };
+  var WS_N = 4, curWs = clamp(parseInt(sessionStorage.getItem('ksan.ws') || '1', 10) || 1, 1, WS_N);
+  function setWs(n, silent) {
+    n = clamp(n, 1, WS_N); if (n === curWs && !silent) return;
+    var dir = n > curWs ? 1 : -1; curWs = n;
+    try { sessionStorage.setItem('ksan.ws', n); } catch (e) {}
+    Object.keys(W).forEach(function (k) {
+      var on = +W[k].el.dataset.ws === curWs;
+      W[k].el.classList.toggle('off-ws', !on);
+      if (W[k].chip) W[k].chip.hidden = !on;
+    });
+    if (!silent && !reduced()) { layer.classList.remove('ws-in-l', 'ws-in-r'); void layer.offsetWidth; layer.classList.add(dir > 0 ? 'ws-in-r' : 'ws-in-l'); }
+    var f = frontId(); if (f) focusWin(f);
+    emit('ws');
+  }
+  function moveToWs(id, n) {
+    var w = W[id]; if (!w) return;
+    w.el.dataset.ws = clamp(n, 1, WS_N); setWs(curWs, true); emit('ws');
+    notify('Window moved', (APPS[id] ? APPS[id].title : id) + ' → workspace ' + n, 'command');
+  }
 
   function app(def) { APPS[def.id] = def; }
 
@@ -201,6 +228,7 @@
     if (!a) return;
     var w = W[id];
     if (w) {
+      if (+w.el.dataset.ws !== curWs) setWs(+w.el.dataset.ws);
       w.el.hidden = false;
       if (w.chip) w.chip.classList.remove('is-min');
       if (a.onArg && arg !== undefined) a.onArg(w.body, arg);
@@ -210,6 +238,7 @@
     var el = document.createElement('section');
     el.className = 'win os-win';
     el.dataset.app = id;
+    el.dataset.ws = curWs;
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', a.title);
     el.innerHTML = '<div class="win-bar" data-drag><span class="win-ic">' + icon(a.icon) + '</span><span class="win-title">' + esc(a.file || a.id + '.app') + '</span>' +
@@ -287,7 +316,7 @@
   }
   function frontId() {
     var best = null, bz = -1;
-    Object.keys(W).forEach(function (k) { var zz = +W[k].el.style.zIndex || 0; if (!W[k].el.hidden && zz > bz) { bz = zz; best = k; } });
+    Object.keys(W).forEach(function (k) { var zz = +W[k].el.style.zIndex || 0; if (!W[k].el.hidden && +W[k].el.dataset.ws === curWs && zz > bz) { bz = zz; best = k; } });
     return best;
   }
   function savePos(id) {
@@ -302,16 +331,28 @@
     $('[data-max]', el).addEventListener('click', function () { el.classList.toggle('is-max'); });
     $('[data-close]', el).addEventListener('click', function () { closeWin(id); });
     bar.addEventListener('dblclick', function (e) { if (!e.target.closest('button')) el.classList.toggle('is-max'); });
+    bar.addEventListener('contextmenu', function (e) { e.preventDefault(); e.stopPropagation(); focusWin(id); winMenu(id, e.clientX, e.clientY); });
     bar.addEventListener('pointerdown', function (e) {
       if (e.target.closest('button') || mobile() || el.classList.contains('is-max') || e.button !== 0) return;
       var area = layer.getBoundingClientRect(), r = el.getBoundingClientRect();
-      var dx = e.clientX - r.left, dy = e.clientY - r.top;
+      if (el.dataset.snap) {   /* dragging a snapped window restores its old size */
+        var pre = JSON.parse(el.dataset.snap); delete el.dataset.snap;
+        el.style.width = pre.w + 'px'; el.style.height = pre.h ? pre.h + 'px' : '';
+        r = { left: e.clientX - pre.w / 2, top: r.top, width: pre.w };
+      }
+      var dx = e.clientX - r.left, dy = e.clientY - r.top, zone = null;
       el.classList.add('dragging'); bar.setPointerCapture(e.pointerId);
       function mv(ev) {
         el.style.left = clamp(ev.clientX - area.left - dx, -r.width + 100, area.width - 80) + 'px';
         el.style.top = clamp(ev.clientY - area.top - dy, 0, area.height - 40) + 'px';
+        var px = ev.clientX - area.left, py = ev.clientY - area.top;
+        zone = px < 14 ? 'left' : px > area.width - 14 ? 'right' : py < 4 ? 'max' : null;
+        ghost(zone);
       }
-      function up() { el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); savePos(id); }
+      function up() {
+        el.classList.remove('dragging'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up);
+        ghost(null); if (zone) snap(id, zone); else savePos(id);
+      }
       bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
     });
     var rz = $('.win-resize', el);
@@ -328,6 +369,33 @@
       rz.addEventListener('pointermove', mv); rz.addEventListener('pointerup', up);
     });
   }
+  /* ---------- snapping ---------- */
+  var ghostEl = null;
+  function ghost(zone) {
+    if (!ghostEl) { ghostEl = document.createElement('div'); ghostEl.className = 'snap-ghost'; layer.appendChild(ghostEl); }
+    ghostEl.className = 'snap-ghost' + (zone ? ' z-' + zone : '');
+  }
+  function snap(id, zone) {
+    var el = W[id].el, area = layer.getBoundingClientRect(), h = area.height - 84;
+    if (zone === 'max') { el.classList.add('is-max'); return; }
+    el.dataset.snap = JSON.stringify({ w: el.offsetWidth, h: el.style.height ? el.offsetHeight : 0 });
+    el.classList.remove('is-max');
+    var half = Math.floor((area.width - 24) / 2);
+    el.style.width = half + 'px'; el.style.height = h + 'px'; el.style.top = '8px';
+    el.style.left = (zone === 'left' ? 8 : area.width - half - 8) + 'px';
+  }
+  /* ---------- title-bar menu ---------- */
+  function winMenu(id, x, y) {
+    var el = W[id].el, items = [
+      ['Minimize', 'down', function () { minimizeWin(id); }],
+      [el.classList.contains('is-max') ? 'Restore' : 'Maximize', 'up', function () { el.classList.toggle('is-max'); }],
+      ['Snap left', 'left', function () { snap(id, 'left'); }],
+      ['Snap right', 'right', function () { snap(id, 'right'); }],
+    ];
+    for (var n = 1; n <= WS_N; n++) (function (n) { if (n !== +el.dataset.ws) items.push(['Move to workspace ' + n, 'command', function () { moveToWs(id, n); }]); })(n);
+    items.push(['Close', 'trash', function () { closeWin(id); }]);
+    showMenu(items, x, y, [4, items.length - 1]);
+  }
   function track(id) {
     recent = recent.filter(function (r) { return r.id !== id; });
     recent.unshift({ id: id, t: Date.now() });
@@ -343,8 +411,8 @@
   }
   function cascade() {
     var i = 0;
-    Object.keys(W).forEach(function (k) {
-      var el = W[k].el; el.hidden = false; el.classList.remove('is-max');
+    Object.keys(W).filter(function (k) { return +W[k].el.dataset.ws === curWs; }).forEach(function (k) {
+      var el = W[k].el; el.hidden = false; el.classList.remove('is-max'); delete el.dataset.snap;
       el.style.left = (210 + i * 32) + 'px'; el.style.top = (20 + i * 28) + 'px'; i++;
       if (W[k].chip) W[k].chip.classList.remove('is-min');
       savePos(k);
@@ -767,6 +835,11 @@
         history: function () { return hist.slice(-15).map(esc).join('<br>'); },
         sudo: function () { return 'nice try. this incident will be logged in the journal.'; },
         exit: function () { closeWin('terminal'); return null; },
+        ws: function (a) { var n = parseInt(a[0], 10); if (!(n >= 1 && n <= WS_N)) return 'usage: ws 1-' + WS_N + ' (now on ' + curWs + ')'; setWs(n); return 'workspace → ' + n; },
+        lock: function () { lock(); return 'locked'; },
+        overview: function () { setTimeout(overview, 50); return 'overview'; },
+        priority: function () { var P = (window.KSAN_CONFIG || {}).priority; return P ? '<b>' + esc(P.title) + '</b><br>' + esc(P.detail || '') : 'no priority set'; },
+        garage: function () { return (window.GARAGE || []).filter(function (c) { return c.category === 'owned'; }).map(function (c) { return (c.status === 'operational' ? '[ OK ] ' : '[DOWN] ') + esc(c.year + ' ' + c.make + ' ' + c.model) + (c.status !== 'operational' ? '  @ ' + esc(c.location || 'not set') : ''); }).join('<br>'); },
       };
       function run(line) {
         var raw = clean(line, 120); if (!raw) return;
@@ -853,7 +926,7 @@
           '<div class="row"><span>Accent</span><div class="swatches" role="radiogroup" aria-label="Accent colour">' + ACCENTS.map(function (a) { return '<button type="button" role="radio" aria-checked="' + (S.accent === a[0]) + '" data-accent-set="' + a[0] + '" style="--sw:' + a[1] + '" aria-label="' + a[2] + '" title="' + a[2] + '"></button>'; }).join('') + '</div></div>' +
           '<div class="row col"><span>Wallpaper</span><div class="walls" role="radiogroup" aria-label="Wallpaper">' + WALLS.map(function (w) { return '<button type="button" role="radio" aria-checked="' + (S.wallpaper === w[0]) + '" data-wall-set="' + w[0] + '"><span class="wall-thumb" data-wall="' + w[0] + '"></span>' + w[1] + '</button>'; }).join('') + '</div></div></section>' +
           '<section data-sec="desktop"><h3>Desktop</h3>' +
-            sw('bigClock', 'Large desktop clock') + sw('icons', 'Desktop icons') + sw('plane', 'Paper plane follows the cursor') + sw('clock24', '24-hour clock') + '</section>' +
+            sw('bigClock', 'Large desktop clock') + sw('icons', 'Desktop icons') + sw('plane', 'Paper plane follows the cursor') + sw('clock24', '24-hour clock') + sw('idleLock', 'Lock after 10 minutes idle') + '</section>' +
           '<section data-sec="widgets"><h3>Widgets</h3><div class="wtoggles">' + order.map(function (o) { var wd = WIDGETS[o.id]; return wd ? '<label class="switch"><input type="checkbox" data-wtoggle="' + o.id + '"' + (o.on ? ' checked' : '') + '><span></span>' + esc(wd.title) + '</label>' : ''; }).join('') + '</div><p class="fine">Reorder widgets in Command Center, or drag them by their header on the desktop.</p></section>' +
           '<section data-sec="weather"><h3>Weather</h3><p class="muted">' + (S.weather ? 'Showing weather for <b>' + esc(S.weather.name) + '</b>.' : 'No location set. Weather is fetched from Open-Meteo; nothing else is shared.') + '</p>' +
             '<form class="addform" data-geo novalidate><input class="input" name="q" maxlength="60" placeholder="Search a city" aria-label="City"><button class="btn" type="submit">Search</button><button class="btn" type="button" data-loc>Use my location</button></form><ul class="geo" data-geo-list></ul>' +
@@ -1015,6 +1088,179 @@
       $$('[data-go]', body).forEach(function (b) { b.addEventListener('click', function () { openApp(b.dataset.go); }); });
     } });
 
+  /* ---------- Radar (ESP32 sweeping radar dashboard) ---------- */
+  app({ id: 'radar', title: 'Radar', file: 'radar.dash', icon: 'radar', w: 640, h: 500, dock: true, desk: true, keys: 'esp32 radar sweep sensor dashboard servo ultrasonic',
+    render: function (body) {
+      body.innerHTML = '<div class="rd"><canvas class="rd-cv" data-cv aria-label="Radar scope"></canvas>' +
+        '<div class="rd-side"><div class="rd-read"><span><small>Angle</small><b data-ra>0°</b></span><span><small>Last echo</small><b data-rd>—</b></span><span><small>Mode</small><b data-rm>sim</b></span></div>' +
+        '<label><span class="label">Range (cm)</span><input type="range" min="40" max="400" step="10" value="200" data-rr aria-label="Range"><output data-rro>200</output></label>' +
+        '<label><span class="label">Sweep speed (°/s)</span><input type="range" min="10" max="180" step="5" value="60" data-rs aria-label="Sweep speed"><output data-rso>60</output></label>' +
+        '<form class="rd-link" data-rl novalidate><span class="label">Live link (WebSocket)</span><input class="input" name="u" placeholder="ws://192.168.x.x:81" maxlength="80" aria-label="ESP32 WebSocket address"><div class="row"><button class="btn small primary" type="submit">Connect</button><button class="btn small" type="button" data-rdis>Simulate</button></div><p class="fine" data-rmsg>Sends "angle,distance" or {"a":..,"d":..} per step. Browsers block ws:// from an https page, so live mode works when KSAN is opened over http or locally.</p></form></div></div>';
+      if (!window.KSANRadar) { body.innerHTML = empty('Radar engine failed to load.'); return; }
+      var scope = window.KSANRadar($('[data-cv]', body)), sock = null;
+      scope.onTick(function (a, e) {
+        $('[data-ra]', body).textContent = Math.round(a) + '°';
+        if (e) $('[data-rd]', body).textContent = Math.round(e.d) + ' cm';
+      });
+      $('[data-rr]', body).addEventListener('input', function () { scope.setRange(+this.value); $('[data-rro]', body).textContent = this.value; });
+      $('[data-rs]', body).addEventListener('input', function () { scope.setSpeed(+this.value); $('[data-rso]', body).textContent = this.value; });
+      function msg(t) { $('[data-rmsg]', body).textContent = t; }
+      $('[data-rl]', body).addEventListener('submit', function (e) {
+        e.preventDefault(); var u = clean(this.u.value, 80);
+        if (!/^wss?:\/\/[\w.\-:]+(\/[\w.\-\/]*)?$/.test(u)) { msg('Use an address like ws://192.168.1.50:81'); return; }
+        if (sock) try { sock.close(); } catch (x) {}
+        try { sock = new WebSocket(u); } catch (x) { msg('Blocked by the browser: ' + (x.message || 'insecure address from a secure page') + '.'); return; }
+        msg('Connecting…');
+        sock.onopen = function () { msg('Live: receiving from ' + u); $('[data-rm]', body).textContent = 'live'; };
+        sock.onerror = function () { msg('Could not reach ' + u + '.'); };
+        sock.onclose = function () { $('[data-rm]', body).textContent = 'sim'; scope.reset(); };
+        sock.onmessage = function (m) {
+          var a, d, t = String(m.data).slice(0, 200);
+          try { var j = JSON.parse(t); a = +j.a; d = +j.d; } catch (x) { var p = t.split(/[,\s]+/); a = +p[0]; d = +p[1]; }
+          scope.feed(a, d);
+        };
+      });
+      $('[data-rdis]', body).addEventListener('click', function () { if (sock) try { sock.close(); } catch (x) {} sock = null; scope.reset(); $('[data-rm]', body).textContent = 'sim'; msg('Simulating.'); });
+    },
+    onClose: function () {} });
+
+  /* ---------- Bench (electronics calculators) ---------- */
+  var BANDS = [['black', '#1b1b1b', 0, 1], ['brown', '#7a4a21', 1, 10], ['red', '#d23b2f', 2, 100], ['orange', '#ef7d22', 3, 1e3], ['yellow', '#f2cf1d', 4, 1e4], ['green', '#2f9e55', 5, 1e5], ['blue', '#2f6fed', 6, 1e6], ['violet', '#7a5cf0', 7, 1e7], ['grey', '#8a8a8a', 8, 1e8], ['white', '#f4f4f4', 9, 1e9], ['gold', '#c9a43a', -1, .1], ['silver', '#b9bcc2', -1, .01]];
+  var TOL = [['brown', '±1%'], ['red', '±2%'], ['green', '±0.5%'], ['blue', '±0.25%'], ['violet', '±0.1%'], ['gold', '±5%'], ['silver', '±10%']];
+  function ohms(v) { return v >= 1e6 ? +(v / 1e6).toFixed(2) + ' MΩ' : v >= 1e3 ? +(v / 1e3).toFixed(2) + ' kΩ' : +v.toFixed(2) + ' Ω'; }
+  app({ id: 'bench', title: 'Bench', file: 'bench.app', icon: 'bench', w: 600, h: 500, dock: true, desk: true, keys: 'resistor colour code ohm voltage divider led calculator electronics',
+    render: function (body) {
+      var t = tabs(body, ['Resistor code', "Ohm's law", 'Divider', 'LED resistor'], function (i) {
+        var p = $('[data-pane]', body);
+        if (i === 0) {
+          var sel = function (n, list, v) { return '<label><span class="label">' + n + '</span><select class="input" data-b="' + n + '">' + list.map(function (b) { return '<option value="' + b[0] + '"' + (b[0] === v ? ' selected' : '') + '>' + b[0] + '</option>'; }).join('') + '</select></label>'; };
+          var digits = BANDS.filter(function (b) { return b[2] >= 0; });
+          p.innerHTML = '<div class="res"><svg viewBox="0 0 300 70" class="res-svg" aria-hidden="true"><path d="M0 35h52M248 35h52" stroke="currentColor" stroke-width="3"/><rect x="52" y="12" width="196" height="46" rx="22" class="res-body"/><rect data-band="0" x="86" y="12" width="14" height="46"/><rect data-band="1" x="114" y="12" width="14" height="46"/><rect data-band="2" x="142" y="12" width="14" height="46"/><rect data-band="3" x="206" y="12" width="14" height="46"/></svg>' +
+            '<output class="res-out" data-ro></output></div><div class="res-sel">' + sel('Band 1', digits, 'brown') + sel('Band 2', digits, 'black') + sel('Multiplier', BANDS, 'red') + sel('Tolerance', TOL, 'gold') + '</div>';
+          function calc() {
+            var v = $$('[data-b]', p).map(function (s) { return s.value; });
+            var f = function (n) { return BANDS.filter(function (b) { return b[0] === n; })[0]; };
+            var val = (f(v[0])[2] * 10 + f(v[1])[2]) * f(v[2])[3];
+            $$('[data-band]', p).forEach(function (r, i) { r.setAttribute('fill', f(v[i])[1]); });
+            $('[data-ro]', p).innerHTML = '<b>' + ohms(val) + '</b><span>' + TOL.filter(function (x) { return x[0] === v[3]; })[0][1] + '</span>';
+          }
+          $$('[data-b]', p).forEach(function (s) { s.addEventListener('change', calc); }); calc();
+        } else if (i === 1) {
+          p.innerHTML = '<p class="muted">Fill any two, the rest are worked out.</p><form class="calc" data-ohm novalidate>' + [['V', 'Voltage (V)'], ['I', 'Current (A)'], ['R', 'Resistance (Ω)'], ['P', 'Power (W)']].map(function (f) { return '<label><span class="label">' + f[1] + '</span><input class="input" type="number" step="any" min="0" name="' + f[0] + '"></label>'; }).join('') + '</form><div class="row"><button type="button" class="btn small" data-oc>Clear</button><span class="fine" data-om></span></div>';
+          var F = $('[data-ohm]', p);
+          function solve(e) {
+            var src = e && e.target && e.target.name, v = {};
+            ['V', 'I', 'R', 'P'].forEach(function (k) { var x = parseFloat(F[k].value); if (isFinite(x) && x > 0 && F[k].dataset.auto !== '1') v[k] = x; });
+            if (src) F[src].dataset.auto = '';
+            var V = v.V, I = v.I, R = v.R, P = v.P;
+            if (V && I) { R = V / I; P = V * I; } else if (V && R) { I = V / R; P = V * I; } else if (I && R) { V = I * R; P = V * I; }
+            else if (P && V) { I = P / V; R = V / I; } else if (P && I) { V = P / I; R = V / I; } else if (P && R) { I = Math.sqrt(P / R); V = I * R; }
+            else { $('[data-om]', p).textContent = 'Enter two values.'; return; }
+            [['V', V], ['I', I], ['R', R], ['P', P]].forEach(function (k) { if (!v[k[0]]) { F[k[0]].value = +k[1].toPrecision(4); F[k[0]].dataset.auto = '1'; } });
+            $('[data-om]', p).textContent = 'Solved.';
+          }
+          F.addEventListener('change', solve);
+          $('[data-oc]', p).addEventListener('click', function () { ['V', 'I', 'R', 'P'].forEach(function (k) { F[k].value = ''; F[k].dataset.auto = ''; }); $('[data-om]', p).textContent = ''; });
+        } else if (i === 2) {
+          p.innerHTML = '<form class="calc" data-div novalidate><label><span class="label">Vin (V)</span><input class="input" type="number" step="any" name="vin" value="5"></label><label><span class="label">R1 (Ω)</span><input class="input" type="number" step="any" name="r1" value="10000"></label><label><span class="label">R2 (Ω)</span><input class="input" type="number" step="any" name="r2" value="20000"></label></form><output class="big-out" data-do></output><p class="fine">Vout = Vin × R2 / (R1 + R2), unloaded. Handy for bringing 5 V signals down to the ESP32\'s 3.3 V.</p>';
+          var D2 = $('[data-div]', p);
+          function dv() { var a = +D2.vin.value, b = +D2.r1.value, c = +D2.r2.value; $('[data-do]', p).innerHTML = a > 0 && b > 0 && c > 0 ? '<b>' + (a * c / (b + c)).toFixed(3) + ' V</b><span>out · ' + (a / (b + c) * 1000).toFixed(3) + ' mA through the divider</span>' : '<span>Enter positive values.</span>'; }
+          D2.addEventListener('input', dv); dv();
+        } else {
+          p.innerHTML = '<form class="calc" data-led novalidate><label><span class="label">Supply (V)</span><input class="input" type="number" step="any" name="vs" value="3.3"></label><label><span class="label">LED forward voltage (V)</span><input class="input" type="number" step="any" name="vf" value="2.0"></label><label><span class="label">LED current (mA)</span><input class="input" type="number" step="any" name="ma" value="10"></label></form><output class="big-out" data-lo></output><p class="fine">R = (Vs − Vf) / I. Pick the next standard value up.</p>';
+          var L = $('[data-led]', p), E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
+          function std(r) { var m = Math.pow(10, Math.floor(Math.log10(r))); for (var k = 0; k < E12.length; k++) if (E12[k] * m / 10 >= r) return E12[k] * m / 10; return 100 * m / 10; }
+          function led() { var vs = +L.vs.value, vf = +L.vf.value, i = +L.ma.value / 1000; if (!(vs > vf && i > 0)) { $('[data-lo]', p).innerHTML = '<span>Supply must be above the LED voltage.</span>'; return; } var r = (vs - vf) / i; $('[data-lo]', p).innerHTML = '<b>' + ohms(r) + '</b><span>use ' + ohms(std(r)) + ' (E12) · ' + ((vs - vf) * i * 1000).toFixed(1) + ' mW in the resistor</span>'; }
+          L.addEventListener('input', led); led();
+        }
+      });
+      body.innerHTML = t.html + '<div class="pane" data-pane></div>'; t.bind();
+    } });
+
+  /* ---------- Focus (work / break timer) ---------- */
+  var Focus = { mode: 'focus', left: 25 * 60, running: false, t: null, done: +(store('ksan.focus') || 0) };
+  app({ id: 'focus', title: 'Focus', file: 'focus.app', icon: 'focus', w: 360, dock: true, keys: 'pomodoro timer focus break study',
+    render: function (body) {
+      var C = 2 * Math.PI * 70;
+      body.innerHTML = '<div class="fc"><div class="seg" role="radiogroup" aria-label="Mode">' + [['focus', 'Focus 25'], ['short', 'Break 5'], ['long', 'Break 15']].map(function (m) { return '<button type="button" role="radio" data-fm="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>' +
+        '<svg viewBox="0 0 160 160" class="fc-ring" aria-hidden="true"><circle cx="80" cy="80" r="70"/><circle cx="80" cy="80" r="70" class="fg" data-fr stroke-dasharray="' + C + ' ' + C + '"/></svg><b class="fc-time" data-ft aria-live="off"></b>' +
+        '<div class="controls"><button class="play" type="button" data-fp aria-label="Start"></button><button class="btn small" type="button" data-fx>Reset</button></div><p class="fine" data-fd></p></div>';
+      var LEN = { focus: 1500, short: 300, long: 900 };
+      function draw() {
+        if (!body.isConnected) return;
+        $('[data-ft]', body).textContent = pad(Math.floor(Focus.left / 60)) + ':' + pad(Focus.left % 60);
+        $('[data-fr]', body).style.strokeDashoffset = (C * (1 - Focus.left / LEN[Focus.mode])).toFixed(1);
+        var pp = $('[data-fp]', body); pp.innerHTML = icon(Focus.running ? 'pause' : 'play'); pp.setAttribute('aria-label', Focus.running ? 'Pause' : 'Start');
+        $$('[data-fm]', body).forEach(function (b) { b.setAttribute('aria-checked', b.dataset.fm === Focus.mode ? 'true' : 'false'); });
+        $('[data-fd]', body).textContent = Focus.done + ' focus session' + (Focus.done === 1 ? '' : 's') + ' completed in this browser';
+      }
+      function tickF() {
+        Focus.left--;
+        if (Focus.left <= 0) {
+          clearInterval(Focus.t); Focus.running = false;
+          if (Focus.mode === 'focus') { Focus.done++; store('ksan.focus', Focus.done); notify('Focus complete', 'Take a break.', 'focus'); Focus.mode = 'short'; }
+          else { notify('Break over', 'Back to it.', 'focus'); Focus.mode = 'focus'; }
+          Focus.left = LEN[Focus.mode];
+        }
+        draw(); emit('focus');
+      }
+      $('[data-fp]', body).addEventListener('click', function () {
+        Focus.running = !Focus.running; clearInterval(Focus.t);
+        if (Focus.running) Focus.t = setInterval(tickF, 1000);
+        draw(); emit('focus');
+      });
+      $('[data-fx]', body).addEventListener('click', function () { clearInterval(Focus.t); Focus.running = false; Focus.left = LEN[Focus.mode]; draw(); emit('focus'); });
+      $$('[data-fm]', body).forEach(function (b) { b.addEventListener('click', function () { clearInterval(Focus.t); Focus.running = false; Focus.mode = b.dataset.fm; Focus.left = LEN[Focus.mode]; draw(); emit('focus'); }); });
+      draw(); lifetime(body, 'focus', draw);
+    } });
+
+  /* ---------- Sketch (canvas pad) ---------- */
+  app({ id: 'sketch', title: 'Sketch', file: 'sketch.app', icon: 'sketch', w: 620, h: 480, dock: true, flush: true, keys: 'draw sketch canvas whiteboard diagram',
+    render: function (body) {
+      body.innerHTML = '<div class="sk"><div class="sk-bar"><div class="swatches" role="radiogroup" aria-label="Ink">' + ['ink', '#ff4f00', '#2f6fed', '#1f9d55', 'erase'].map(function (c, i) { return '<button type="button" role="radio" aria-checked="' + (i === 0) + '" data-ink="' + c + '" aria-label="' + (c === 'ink' ? 'Default ink' : c === 'erase' ? 'Eraser' : c) + '" style="--sw:' + (c === 'ink' ? 'var(--text)' : c === 'erase' ? 'var(--surface)' : c) + '"></button>'; }).join('') + '</div>' +
+        '<label class="sk-size"><span class="label">Size</span><input type="range" min="1" max="24" value="3" data-sz aria-label="Brush size"></label><span class="sk-sp"></span><button type="button" class="btn small" data-sku>Undo</button><button type="button" class="btn small" data-skc>Clear</button><button type="button" class="btn small" data-sks>Save PNG</button></div><canvas class="sk-cv" data-cv aria-label="Sketch canvas"></canvas></div>';
+      var cv = $('[data-cv]', body), cx = cv.getContext('2d'), ink = 'ink', size = 3, drawing = false, hist = [];
+      function fit() {
+        var r = cv.getBoundingClientRect(); if (!r.width) return;
+        var keep = cv.width ? cv.toDataURL() : store('ksan.sketch');
+        var dpr = Math.min(2, devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (keep) { var im = new Image(); im.onload = function () { cx.drawImage(im, 0, 0, r.width, r.height); }; im.src = keep; }
+      }
+      function color() { var st = getComputedStyle(cv); return ink === 'ink' ? st.getPropertyValue('--text') : ink === 'erase' ? null : ink; }
+      cv.addEventListener('pointerdown', function (e) {
+        drawing = true; cv.setPointerCapture(e.pointerId); hist.push(cv.toDataURL()); hist = hist.slice(-20);
+        var r = cv.getBoundingClientRect(); cx.beginPath(); cx.moveTo(e.clientX - r.left, e.clientY - r.top);
+        cx.globalCompositeOperation = ink === 'erase' ? 'destination-out' : 'source-over';
+        cx.strokeStyle = color() || '#000'; cx.lineWidth = ink === 'erase' ? size * 4 : size; cx.lineCap = cx.lineJoin = 'round';
+      });
+      cv.addEventListener('pointermove', function (e) { if (!drawing) return; var r = cv.getBoundingClientRect(); cx.lineTo(e.clientX - r.left, e.clientY - r.top); cx.stroke(); });
+      cv.addEventListener('pointerup', function () { drawing = false; try { store('ksan.sketch', cv.toDataURL('image/png')); } catch (x) {} });
+      $$('[data-ink]', body).forEach(function (b) { b.addEventListener('click', function () { ink = b.dataset.ink; $$('[data-ink]', body).forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); }); }); });
+      $('[data-sz]', body).addEventListener('input', function () { size = +this.value; });
+      $('[data-sku]', body).addEventListener('click', function () { var prev = hist.pop(); if (!prev) return; var r = cv.getBoundingClientRect(), im = new Image(); im.onload = function () { cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, r.width, r.height); cx.drawImage(im, 0, 0, r.width, r.height); store('ksan.sketch', cv.toDataURL()); }; im.src = prev; });
+      $('[data-skc]', body).addEventListener('click', function () { hist.push(cv.toDataURL()); var r = cv.getBoundingClientRect(); cx.clearRect(0, 0, r.width, r.height); store('ksan.sketch', null); });
+      $('[data-sks]', body).addEventListener('click', function () { var a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'ksan-sketch.png'; document.body.appendChild(a); a.click(); a.remove(); });
+      setTimeout(fit, 30);
+      if (window.ResizeObserver) { var t0; new ResizeObserver(function () { clearTimeout(t0); t0 = setTimeout(fit, 120); }).observe(cv); }
+    } });
+
+  /* ---------- Garage (status board from garage-data.js) ---------- */
+  app({ id: 'garage', title: 'Garage', file: 'garage.sys', icon: 'garage', w: 560, dock: true, desk: true, keys: 'cars vehicles camry civic bmw 328i c300 320i status',
+    render: function (body) {
+      var G = window.GARAGE || [];
+      var groups = [['Operational', G.filter(function (c) { return c.category === 'owned' && c.status === 'operational'; }), 'ok'],
+        ['Non-operational', G.filter(function (c) { return c.category === 'owned' && c.status !== 'operational'; }), 'down'],
+        ['Targets', G.filter(function (c) { return c.category === 'target'; }), 'target']];
+      body.innerHTML = '<div class="gb">' + groups.map(function (g) {
+        return '<section><span class="label"><span class="sdot is-' + (g[2] === 'ok' ? 'operational' : g[2] === 'down' ? 'down' : 'target') + '"></span>' + g[0] + ' · ' + g[1].length + '</span>' + (g[1].length ? '<ul>' + g[1].map(function (c) {
+          var open = (c.needs || []).filter(function (n) { return !n.done; });
+          return '<li class="gb-' + g[2] + '"><div><b>' + esc(c.year + ' ' + c.make + ' ' + c.model) + '</b><span>' + esc(c.trim || '') + '</span></div>' +
+            (g[2] === 'down' ? '<p class="gb-loc">' + icon('pin') + 'Location: ' + esc(c.location || 'not set') + '</p>' + (open.length ? '<p class="gb-need">' + esc(open.map(function (n) { return n.item; }).join(' · ')) + '</p>' : '') : '') +
+            (g[2] === 'target' ? '<p class="gb-need">' + esc([c.interior, c.priority, c.timeline].filter(Boolean).join(' · ')) + '</p>' : '') + '</li>';
+        }).join('') + '</ul>' : '<p class="empty-note">None.</p>') + '</section>';
+      }).join('') + '<div class="actions"><a class="btn primary" href="garage.html">Open the showroom →</a></div></div>';
+    } });
+
   /* ================================================================ widgets */
   var wrail = $('[data-widgets]');
   var WIDGETS = {};
@@ -1023,7 +1269,7 @@
   function widgetOrder() {
     var saved = store('ksan.widgets');
     var list = Array.isArray(saved) ? saved.filter(function (o) { return WIDGETS[o.id]; }) : WDEFAULT.map(function (id) { return { id: id, on: ['notes', 'recent'].indexOf(id) < 0 }; });
-    Object.keys(WIDGETS).forEach(function (id) { if (!list.some(function (o) { return o.id === id; })) list.push({ id: id, on: false }); });
+    Object.keys(WIDGETS).forEach(function (id) { if (!list.some(function (o) { return o.id === id; })) { if (id === 'priority') list.unshift({ id: id, on: false }); else list.push({ id: id, on: false }); } });
     return list;
   }
   function setWidget(id, onOff) { var o = widgetOrder(); o.forEach(function (x) { if (x.id === id) x.on = onOff; }); store('ksan.widgets', o); drawWidgets(); emit('widgets'); }
@@ -1171,6 +1417,10 @@
       ['New quick note', 'notes', function () { openApp('notes', 'new'); }],
       ['New countdown', 'clock', function () { openApp('planner'); }],
       ['Arrange windows', 'command', cascade],
+      ['Show all windows (overview)', 'grid', overview],
+      ['Lock screen', 'lock', lock],
+      ['Keyboard shortcuts', 'keyboard', showHelp],
+      ['Next workspace', 'right', function () { setWs(curWs % WS_N + 1); }],
       ['Close all windows', 'trash', closeAll],
       ['Show notifications', 'bell', function () { toggleNotifs(true); }],
       [Music.state.playing ? 'Pause music' : 'Play music', 'music', Music.toggle],
@@ -1181,8 +1431,10 @@
     var all = Object.keys(APPS).filter(function (k) { return !APPS[k].hidden; }).map(function (k) { var a = APPS[k]; return { kind: 'App', label: a.title, ic: a.icon, keys: a.keys || '', run: function () { openApp(k); } }; })
       .concat(PAGES.map(function (p) { return { kind: 'Page', label: p[1], ic: 'page', keys: p[0], run: function () { location.href = p[0]; } }; }))
       .concat(actions().map(function (a) { return { kind: 'Action', label: a[0], ic: a[1], keys: '', run: a[2] }; }))
-      .concat((D.library || []).map(function (n) { return { kind: 'Library', label: n.title, ic: 'library', keys: n.cat + ' ' + n.body, run: function () { openApp('library', n.title); } }; }));
-    if (!q) return all.filter(function (x) { return x.kind !== 'Library'; }).slice(0, 12);
+      .concat((D.library || []).map(function (n) { return { kind: 'Library', label: n.title, ic: 'library', keys: n.cat + ' ' + n.body, run: function () { openApp('library', n.title); } }; }))
+      .concat((D.projects || []).map(function (p) { return { kind: 'Project', label: p.name, ic: 'projects', keys: p.tags.join(' ') + ' ' + p.summary, run: function () { projectWindow(p); } }; }))
+      .concat((window.GARAGE || []).map(function (c) { return { kind: 'Vehicle', label: c.year + ' ' + c.make + ' ' + c.model, ic: 'garage', keys: (c.category || '') + ' ' + (c.status || '') + ' ' + (c.trim || ''), run: function () { location.href = 'garage.html#' + (c.category === 'owned' ? (c.status === 'operational' ? 'operational' : 'down') : c.category); } }; }));
+    if (!q) return all.filter(function (x) { return x.kind === 'App' || x.kind === 'Action'; }).slice(0, 14);
     return all.map(function (x) {
       var l = x.label.toLowerCase(), s = l.indexOf(q) === 0 ? 3 : l.indexOf(q) > -1 ? 2 : (x.keys.toLowerCase().indexOf(q) > -1 ? 1 : 0);
       return { x: x, s: s };
@@ -1216,18 +1468,20 @@
   var ctx = $('[data-ctx]');
   function ctxItems() {
     return [['New quick note', 'notes', function () { openApp('notes', 'new'); }], ['Command palette', 'search', openPalette], ['Next wallpaper', 'gallery', actions()[1][2]],
-      ['Arrange windows', 'command', cascade], ['Close all windows', 'trash', closeAll], ['Widgets…', 'command', function () { openApp('settings', 'widgets'); }], ['Settings', 'settings', function () { openApp('settings'); }]];
+      ['Show all windows', 'grid', overview], ['Arrange windows', 'command', cascade], ['Widgets…', 'command', function () { openApp('settings', 'widgets'); }], ['Settings', 'settings', function () { openApp('settings'); }],
+      ['Lock screen', 'lock', lock], ['Keyboard shortcuts', 'keyboard', showHelp]];
   }
-  function openCtx(x, y) {
-    var it = ctxItems();
-    ctx.innerHTML = it.map(function (m, i) { return (i === 2 || i === 5 ? '<li role="separator"></li>' : '') + '<li role="none"><button type="button" role="menuitem" data-ci="' + i + '">' + icon(m[1]) + esc(m[0]) + '</button></li>'; }).join('');
+  function showMenu(items, x, y, seps) {
+    seps = seps || [];
+    ctx.innerHTML = items.map(function (m, i) { return (seps.indexOf(i) > -1 ? '<li role="separator"></li>' : '') + '<li role="none"><button type="button" role="menuitem" data-ci="' + i + '">' + icon(m[1]) + esc(m[0]) + '</button></li>'; }).join('');
     ctx.hidden = false;
     var r = ctx.getBoundingClientRect();
     ctx.style.left = clamp(x, 6, innerWidth - r.width - 6) + 'px';
     ctx.style.top = clamp(y, 6, innerHeight - r.height - 6) + 'px';
-    $$('[data-ci]', ctx).forEach(function (b) { b.addEventListener('click', function () { closeCtx(); it[+b.dataset.ci][2](); }); });
+    $$('[data-ci]', ctx).forEach(function (b) { b.addEventListener('click', function () { closeCtx(); items[+b.dataset.ci][2](); }); });
     $('[data-ci]', ctx).focus();
   }
+  function openCtx(x, y) { showMenu(ctxItems(), x, y, [3, 5, 7]); }
   function closeCtx() { ctx.hidden = true; }
   ctx.addEventListener('keydown', function (e) {
     var bs = $$('[data-ci]', ctx), i = bs.indexOf(document.activeElement);
@@ -1245,13 +1499,14 @@
   });
 
   /* ================================================================ chrome: icons, dock, tray */
-  var SHORT = { command: 'command', projects: 'projects', planner: 'planner', library: 'library', aviation: 'aviation', terminal: 'terminal', gallery: 'media', notes: 'notes', files: 'files', settings: 'settings', readme: 'readme.txt' };
-  var DESK = ['command', 'projects', 'planner', 'library', 'aviation', 'terminal', 'gallery', 'notes', 'files', 'settings', 'readme'];
-  var DOCK = ['command', 'planner', 'projects', 'library', 'analytics', 'aviation', 'terminal', 'gallery', 'goals', 'music', 'notes', 'settings'];
+  var SHORT = { command: 'command', projects: 'projects', planner: 'planner', library: 'library', aviation: 'aviation', terminal: 'terminal', gallery: 'media', notes: 'notes', files: 'files', settings: 'settings', readme: 'readme.txt', radar: 'radar', bench: 'bench', garage: 'garage' };
+  var DESK = ['command', 'projects', 'planner', 'garage', 'radar', 'aviation', 'bench', 'library', 'terminal', 'gallery', 'notes', 'files', 'settings', 'readme'];
+  var DOCK = ['command', 'planner', 'projects', 'garage', 'radar', 'aviation', 'bench', 'library', 'terminal', 'focus', 'notes', 'sketch', 'music', 'settings'];
   $('[data-icons]').innerHTML = DESK.filter(function (k) { return APPS[k]; }).map(function (k) { return '<button class="d-icon" type="button" data-open="' + k + '"><span class="d-tile' + (k === 'command' ? ' accent' : '') + '">' + icon(APPS[k].icon) + '</span>' + esc(SHORT[k] || k) + '</button>'; }).join('');
-  $('[data-dock]').innerHTML = DOCK.filter(function (k) { return APPS[k]; }).map(function (k) { return '<button class="dock-item" type="button" data-open="' + k + '" aria-label="' + esc(APPS[k].title) + '"><span class="tip">' + esc(APPS[k].title) + '</span>' + icon(APPS[k].icon) + '</button>'; }).join('') +
+  $('[data-dock]').innerHTML = '<button class="dock-item launch" type="button" data-launch aria-label="All apps"><span class="tip">All apps</span>' + icon('grid') + '</button><span class="dock-sep" aria-hidden="true"></span>' + DOCK.filter(function (k) { return APPS[k]; }).map(function (k) { return '<button class="dock-item" type="button" data-open="' + k + '" aria-label="' + esc(APPS[k].title) + '"><span class="tip">' + esc(APPS[k].title) + '</span>' + icon(APPS[k].icon) + '</button>'; }).join('') +
     '<span class="dock-sep" aria-hidden="true"></span><button class="dock-item" type="button" data-open="files" aria-label="Files"><span class="tip">Files</span>' + icon('files') + '</button>';
   $$('[data-open]').forEach(function (b) { b.addEventListener('click', function () { openApp(b.dataset.open); }); });
+  $('[data-launch]').addEventListener('click', function () { openLauncher(); });
   var sb = $('[data-search]'); if (sb) sb.addEventListener('click', openPalette);
   var bell = $('[data-bell]'); if (bell) bell.addEventListener('click', function () { toggleNotifs(); });
   $('[data-notif-clear]').addEventListener('click', function () { notifs = []; store('ksan.notifs', notifs); renderNotifs(); });
@@ -1262,7 +1517,17 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.hidden ? openPalette() : closePalette(); return; }
     if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'n') { e.preventDefault(); openApp('notes', 'new'); return; }
     if (e.key === '/' && !typing && pal.hidden) { e.preventDefault(); openPalette(); return; }
+    if (e.ctrlKey && e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); setWs(curWs + (e.key === 'ArrowRight' ? 1 : -1)); return; }
+    if (e.ctrlKey && e.altKey && /^[1-4]$/.test(e.key)) { e.preventDefault(); setWs(+e.key); return; }
+    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'l') { e.preventDefault(); lock(); return; }
+    if (e.key === 'F3' || (e.ctrlKey && e.key === 'ArrowUp' && !typing)) { e.preventDefault(); os.classList.contains('overview') ? endOverview() : overview(); return; }
+    if (e.altKey && (e.key === '`' || e.code === 'Backquote')) { e.preventDefault(); switcherStep(e.shiftKey ? -1 : 1); return; }
+    if (e.key === '?' && !typing && pal.hidden) { e.preventDefault(); showHelp(); return; }
     if (e.key === 'Escape') {
+      if (!lockEl.hidden) return;
+      if (!helpEl.hidden) { helpEl.hidden = true; return; }
+      if (!launchEl.hidden) { closeLauncher(); return; }
+      if (os.classList.contains('overview')) { endOverview(); return; }
       if (!pal.hidden) { closePalette(); return; }
       if (!ctx.hidden) { closeCtx(); return; }
       if (!panel.hidden) { toggleNotifs(false); if (bell) bell.focus(); return; }
@@ -1280,6 +1545,8 @@
     bigD.textContent = now.toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
     widgetOrder().forEach(function (o) { if (o.on && WIDGETS[o.id].tick) { var b = wb(o.id); if (b) WIDGETS[o.id].tick(b, now); } });
     if (Date.now() - start > 600000) award('holding');
+    lockTick();
+    if (S.idleLock && lockEl.hidden && Date.now() - idleT > 10 * 60e3) lock();
     allCounts().forEach(function (c) {   /* countdown reached → notification, once */
       var k = 'ksan.cd-done.' + c.title + c.ms;
       if (c.ms <= Date.now() && c.ms > Date.now() - 864e5 && !store(k)) { store(k, 1); notify('Countdown reached', c.title, 'clock'); }
@@ -1307,8 +1574,141 @@
     })();
   } else if (plane) plane.hidden = true;
 
+  /* ================================================================ system layer */
+  function mk(cls, html, attrs) { var el = document.createElement('div'); el.className = cls; el.innerHTML = html || ''; Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, attrs[k]); }); document.body.appendChild(el); return el; }
+
+  /* ---- workspace switcher in the taskbar ---- */
+  var wsBox = document.querySelector('.taskbar-label');
+  if (wsBox) {
+    wsBox.className = 'ws-switch'; wsBox.setAttribute('role', 'tablist'); wsBox.setAttribute('aria-label', 'Workspaces');
+    function drawWs() {
+      wsBox.innerHTML = [1, 2, 3, 4].map(function (n) {
+        var cnt = Object.keys(W).filter(function (k) { return +W[k].el.dataset.ws === n; }).length;
+        return '<button type="button" role="tab" aria-selected="' + (n === curWs) + '" data-ws="' + n + '" title="Workspace ' + n + ' · Ctrl Alt ' + n + '">' + n + (cnt ? '<i></i>' : '') + '</button>';
+      }).join('');
+      $$('[data-ws]', wsBox).forEach(function (b) { b.addEventListener('click', function () { setWs(+b.dataset.ws); }); });
+    }
+    on('ws', drawWs); on('windows', drawWs); drawWs();
+  }
+
+  /* ---- overview (all windows in this workspace, tiled) ---- */
+  function overview() {
+    var ids = Object.keys(W).filter(function (k) { return +W[k].el.dataset.ws === curWs; });
+    if (!ids.length) { notify('Overview', 'No windows open on this workspace.', 'grid'); return; }
+    closeCtx(); os.classList.add('overview');
+    var area = layer.getBoundingClientRect(), n = ids.length, cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols);
+    var cw = (area.width - 60) / cols, ch = (area.height - 130) / rows;
+    ids.forEach(function (k, i) {
+      var el = W[k].el; el.hidden = false; if (W[k].chip) W[k].chip.classList.remove('is-min');
+      var c = i % cols, r = Math.floor(i / cols), ew = el.offsetWidth, eh = el.offsetHeight;
+      var sc = Math.min(.92 * cw / ew, .86 * ch / eh, 1);
+      var tx = 30 + c * cw + (cw - ew * sc) / 2 - el.offsetLeft, ty = 30 + r * ch + (ch - eh * sc) / 2 - el.offsetTop;
+      el.style.transformOrigin = '0 0'; el.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ')';
+      el.dataset.ovLabel = APPS[k] ? APPS[k].title : k;
+    });
+    syncDock();
+  }
+  function endOverview(pick) {
+    os.classList.remove('overview');
+    Object.keys(W).forEach(function (k) { W[k].el.style.transform = ''; W[k].el.style.transformOrigin = ''; });
+    if (pick) focusWin(pick);
+  }
+  layer.addEventListener('click', function (e) {
+    if (!os.classList.contains('overview')) return;
+    var w = e.target.closest('.os-win'); e.preventDefault(); e.stopPropagation();
+    endOverview(w ? w.dataset.app : null);
+  }, true);
+
+  /* ---- Alt + ` window switcher ---- */
+  var swEl = mk('switcher', '', { hidden: '', role: 'listbox', 'aria-label': 'Switch window' }), swList = [], swI = 0;
+  function switcherStep(d) {
+    if (swEl.hidden) {
+      swList = Object.keys(W).filter(function (k) { return +W[k].el.dataset.ws === curWs; }).sort(function (a, b) { return (+W[b].el.style.zIndex || 0) - (+W[a].el.style.zIndex || 0); });
+      if (swList.length < 2) { if (swList[0]) focusWin(swList[0]); return; }
+      swI = 0; swEl.hidden = false;
+    }
+    swI = (swI + d + swList.length) % swList.length;
+    swEl.innerHTML = swList.map(function (k, i) { return '<div role="option" aria-selected="' + (i === swI) + '">' + icon(APPS[k].icon) + '<span>' + esc(APPS[k].title) + '</span></div>'; }).join('');
+  }
+  document.addEventListener('keyup', function (e) {
+    if (e.key === 'Alt' && !swEl.hidden) { swEl.hidden = true; var k = swList[swI]; if (k && W[k]) { W[k].el.hidden = false; if (W[k].chip) W[k].chip.classList.remove('is-min'); focusWin(k); syncDock(); } }
+  });
+
+  /* ---- lock screen ---- */
+  var lockEl = mk('lock', '<div class="lk-inner"><span class="brand-mark" aria-hidden="true"></span><b class="lk-time" data-lt></b><span class="lk-date" data-ld></span><p class="lk-prio" data-lp></p><button type="button" class="btn" data-lu>Unlock <span class="kbd">↵</span></button></div>', { hidden: '', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Locked' });
+  function lockTick() {
+    if (lockEl.hidden) return; var d = new Date();
+    $('[data-lt]', lockEl).textContent = d.toLocaleTimeString(S.clock24 ? 'en-GB' : 'en-US', { hour: '2-digit', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
+    $('[data-ld]', lockEl).textContent = d.toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' });
+  }
+  function lock() {
+    closeCtx(); var C = window.KSAN_CONFIG;
+    $('[data-lp]', lockEl).textContent = C && C.priority ? 'Top priority · ' + C.priority.title : '';
+    lockEl.hidden = false; lockTick(); $('[data-lu]', lockEl).focus();
+  }
+  function unlock() { if (lockEl.hidden) return; lockEl.classList.add('out'); setTimeout(function () { lockEl.hidden = true; lockEl.classList.remove('out'); }, reduced() ? 0 : 380); }
+  $('[data-lu]', lockEl).addEventListener('click', unlock);
+  lockEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); unlock(); } });
+  var idleT = Date.now();
+  ['pointermove', 'keydown', 'pointerdown'].forEach(function (ev) { document.addEventListener(ev, function () { idleT = Date.now(); }, { passive: true }); });
+
+  /* ---- keyboard shortcut sheet ---- */
+  var helpEl = mk('helpsheet', '<div class="hs-box" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts"><header><b>Keyboard shortcuts</b><button type="button" class="icon-btn" data-hx aria-label="Close">✕</button></header><dl>' +
+    [['Ctrl K  or  /', 'Command palette'], ['F3  or  Ctrl ↑', 'Overview of all windows'], ['Alt `', 'Switch windows (hold Alt)'], ['Ctrl Alt ← →', 'Previous / next workspace'], ['Ctrl Alt 1–4', 'Jump to a workspace'],
+      ['Ctrl Alt L', 'Lock screen'], ['Alt Shift N', 'New quick note'], ['Esc', 'Close the front window'], ['Drag to an edge', 'Snap a window left / right / full'], ['Right-click', 'Desktop and title-bar menus'], ['?', 'This sheet']]
+      .map(function (k) { return '<dt>' + esc(k[0]) + '</dt><dd>' + esc(k[1]) + '</dd>'; }).join('') + '</dl></div>', { hidden: '' });
+  function showHelp() { closeCtx(); helpEl.hidden = false; $('[data-hx]', helpEl).focus(); }
+  $('[data-hx]', helpEl).addEventListener('click', function () { helpEl.hidden = true; });
+  helpEl.addEventListener('click', function (e) { if (e.target === helpEl) helpEl.hidden = true; });
+
+  /* ---- launcher (all apps grid) ---- */
+  var launchEl = mk('launcher', '<div class="ln-box" role="dialog" aria-modal="true" aria-label="All apps"><input class="input ln-q" data-lq placeholder="Search apps…" aria-label="Search apps" maxlength="40"><div class="ln-grid" data-lg></div></div>', { hidden: '' });
+  function drawLauncher(q) {
+    q = (q || '').toLowerCase();
+    $('[data-lg]', launchEl).innerHTML = Object.keys(APPS).filter(function (k) { var a = APPS[k]; return !a.hidden && (!q || (a.title + ' ' + (a.keys || '')).toLowerCase().indexOf(q) > -1); })
+      .map(function (k, i) { return '<button type="button" data-la="' + k + '" style="--d:' + (i * 18) + 'ms"><span class="d-tile">' + icon(APPS[k].icon) + '</span>' + esc(APPS[k].title) + '</button>'; }).join('') || '<p class="empty-note">No apps match.</p>';
+    $$('[data-la]', launchEl).forEach(function (b) { b.addEventListener('click', function () { closeLauncher(); openApp(b.dataset.la); }); });
+  }
+  function openLauncher() { launchEl.hidden = false; var q = $('[data-lq]', launchEl); q.value = ''; drawLauncher(''); q.focus(); }
+  function closeLauncher() { launchEl.hidden = true; }
+  $('[data-lq]', launchEl).addEventListener('input', function () { drawLauncher(clean(this.value, 40)); });
+  $('[data-lq]', launchEl).addEventListener('keydown', function (e) { if (e.key === 'Enter') { var b = $('[data-la]', launchEl); if (b) b.click(); } });
+  launchEl.addEventListener('click', function (e) { if (e.target === launchEl) closeLauncher(); });
+
+  /* ---- top priority: desktop card + widget ---- */
+  var CFG = window.KSAN_CONFIG || {};
+  function prioHTML(compact) {
+    var P = CFG.priority; if (!P) return '<p class="w-empty">Set a priority in ksan-config.js.</p>';
+    var lvl = /^(high|medium|low)$/.test(P.level) ? P.level : 'high', due = '';
+    if (P.due && /^\d{4}-\d{2}-\d{2}$/.test(P.due)) { var dd = Math.ceil((new Date(P.due + 'T23:59') - new Date()) / 864e5); due = dd >= 0 ? dd + 'd left' : Math.abs(dd) + 'd overdue'; }
+    return '<div class="pr lvl-' + lvl + '"><span class="pr-k"><i></i>Top priority' + (P.category ? ' · ' + esc(P.category) : '') + (due ? ' · ' + esc(due) : '') + '</span><b>' + esc(P.title) + '</b>' +
+      (compact ? '' : '<p>' + esc(P.detail || '') + '</p>') + ((CFG.next || []).length ? '<ol>' + CFG.next.slice(0, 3).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' : '') +
+      (P.link && /^[\w\-./#]+$/.test(P.link) ? '<a class="pr-go" href="' + esc(P.link) + '">open →</a>' : '') + '</div>';
+  }
+  var prioCard = document.createElement('section');
+  prioCard.className = 'os-prio'; prioCard.setAttribute('aria-label', 'Top priority'); prioCard.innerHTML = prioHTML(false);
+  os.insertBefore(prioCard, $('[data-icons]'));
+  widget({ id: 'priority', title: 'Priority', icon: 'flag', render: function (b) { b.innerHTML = prioHTML(true); } });
+
+
+  /* ---- boot sequence (once per browser session) ---- */
+  function boot() {
+    var seen = false; try { seen = sessionStorage.getItem('ksan.booted') === '1'; sessionStorage.setItem('ksan.booted', '1'); } catch (e) {}
+    if (seen || reduced()) return;
+    var b = mk('bootscr', '<div class="bt-in"><span class="brand-mark" aria-hidden="true"></span><b>KSAN OS</b><div class="bt-bar"><i></i></div><ol class="bt-log"></ol><span class="bt-skip">press any key to skip</span></div>', { 'aria-hidden': 'true' });
+    var lines = ['window manager', 'workspaces ×4', Object.keys(APPS).filter(function (k) { return !APPS[k].hidden; }).length + ' applications', 'widgets', 'notification bus'], i = 0;
+    var t = setInterval(function () {
+      if (i < lines.length) { var li = document.createElement('li'); li.innerHTML = esc(lines[i]) + ' <b>ok</b>'; $('.bt-log', b).appendChild(li); $('.bt-bar i', b).style.width = ((i + 1) / lines.length * 100) + '%'; i++; }
+      else end();
+    }, 170);
+    function end() { clearInterval(t); b.classList.add('out'); setTimeout(function () { b.remove(); }, 450); document.removeEventListener('keydown', end); b.removeEventListener('click', end); }
+    document.addEventListener('keydown', end); b.addEventListener('click', end);
+  }
+
   /* ================================================================ boot */
   applySettings();
+  setWs(curWs, true);
+  boot();
   drawWidgets();
   renderNotifs();
   tick(); setInterval(tick, 1000);

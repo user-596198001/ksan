@@ -98,6 +98,91 @@
     });
   });
 
+  /* ---- entrance splash (index.html) ---- */
+  var splash = document.querySelector('[data-splash]');
+  if (splash) {
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduce';
+    var body = document.body, entered = false;
+    body.classList.add('splashing');
+    var utc = splash.querySelector('[data-sp-utc]'), dt = splash.querySelector('[data-sp-date]');
+    function spClock() {
+      var d = new Date();
+      utc.textContent = [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()].map(function (n) { return String(n).padStart(2, '0'); }).join(':') + 'Z';
+      dt.textContent = d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: '2-digit' }).toLowerCase();
+    }
+    spClock(); var spTimer = setInterval(spClock, 1000);
+
+    /* boot log + progress bar */
+    var log = splash.querySelector('[data-sp-log]'), bar = splash.querySelector('[data-sp-bar]');
+    var steps = [['power', 'ok'], ['avionics bus', 'ok'], ['display', 'ok'], ['archive', 'ok'], ['auth', 'standby']];
+    steps.forEach(function (st, i) {
+      setTimeout(function () {
+        if (entered) return;
+        var li = document.createElement('li');
+        li.innerHTML = st[0] + ' ' + '.'.repeat(Math.max(2, 14 - st[0].length)) + ' <b' + (st[1] === 'ok' ? '' : ' class="wait"') + '>' + st[1].toUpperCase() + '</b>';
+        log.appendChild(li);
+        bar.style.width = Math.round((i + 1) / steps.length * 100) + '%';
+        if (i === steps.length - 1) splash.classList.add('ready');
+      }, still ? 0 : 450 + i * 260);
+    });
+
+    /* pointer crosshair with a coordinate readout */
+    var cross = splash.querySelector('[data-cross]'), read = splash.querySelector('[data-cross-read]');
+    splash.addEventListener('pointermove', function (e) {
+      cross.classList.add('on');
+      cross.style.setProperty('--x', e.clientX + 'px'); cross.style.setProperty('--y', e.clientY + 'px');
+      read.textContent = 'X ' + String(Math.round(e.clientX)).padStart(4, '0') + ' · Y ' + String(Math.round(e.clientY)).padStart(4, '0');
+    });
+
+    /* letters settle out of a short scramble */
+    var GLYPH = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789#/+';
+    if (!still) splash.querySelectorAll('[data-word] span').forEach(function (sp, i) {
+      var final = sp.textContent, n = 0, t = setInterval(function () {
+        if (++n > 9 + i * 3) { sp.textContent = final; clearInterval(t); return; }
+        sp.textContent = GLYPH[Math.floor(Math.random() * GLYPH.length)];
+      }, 45);
+    });
+
+    function enter() {
+      if (entered) return;
+      entered = true; clearInterval(spTimer);
+      body.classList.remove('splashing'); body.classList.add('entered');
+      var done = function () { splash.remove(); var u = document.querySelector('[data-signin] [name=username]'); if (u) u.focus(); };
+      if (still) done(); else { splash.classList.add('leaving'); setTimeout(done, 700); }
+    }
+    splash.addEventListener('click', enter);
+    document.addEventListener('keydown', function onKey(e) {
+      if (entered) { document.removeEventListener('keydown', onKey); return; }
+      if (e.key === 'Tab') return;
+      e.preventDefault(); enter();
+    });
+    splash.querySelector('[data-enter]').focus({ preventScroll: true });
+  }
+
+  /* ---- top priority panel (fed by ksan-config.js) ---- */
+  function renderPriority() {
+    var C = window.KSAN_CONFIG, box = document.querySelector('[data-priority]');
+    if (!box || !C || !C.priority) return;
+    var P = C.priority, q = function (s) { return box.querySelector(s); };
+    q('[data-p-title]').textContent = P.title || '—';
+    q('[data-p-detail]').textContent = P.detail || '';
+    q('[data-p-cat]').textContent = P.category || 'Priority';
+    q('[data-p-level]').className = 'prio-lvl lvl-' + (/^(high|medium|low)$/.test(P.level) ? P.level : 'high');
+    box.dataset.level = P.level || 'high';
+    q('[data-p-updated]').textContent = C.updated ? 'updated ' + C.updated : '';
+    if (P.due && /^\d{4}-\d{2}-\d{2}$/.test(P.due)) {
+      var days = Math.ceil((new Date(P.due + 'T23:59') - new Date()) / 864e5), dueEl = q('[data-p-due]');
+      dueEl.hidden = false; dueEl.textContent = days > 1 ? days + ' days left' : days === 1 ? 'due tomorrow' : days === 0 ? 'due today' : Math.abs(days) + ' days overdue';
+    }
+    var nx = q('[data-p-next]');
+    nx.innerHTML = '';
+    (C.next || []).slice(0, 3).forEach(function (t) { var li = document.createElement('li'); li.textContent = t; nx.appendChild(li); });
+    if (!nx.children.length) { var li = document.createElement('li'); li.textContent = 'Nothing queued.'; nx.appendChild(li); }
+    var ln = q('[data-p-link]');
+    if (P.link && /^[\w\-./#]+$/.test(P.link)) { ln.href = P.link; ln.hidden = false; }
+  }
+  document.addEventListener('DOMContentLoaded', renderPriority);
+
   /* ---- clock in the top bar ---- */
   var clock = document.querySelector('[data-clock]');
   function tick() {

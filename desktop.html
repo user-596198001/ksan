@@ -57,8 +57,8 @@
       <a class="d-icon" href="os.html">
         <span class="d-tile accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>ksan.os
       </a>
-      <a class="d-icon" href="#whoami">
-        <span class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 10 3 2-3 2M12 15h5"/></svg></span>readme
+      <a class="d-icon" href="#priority">
+        <span class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 10 3 2-3 2M12 15h5"/></svg></span>priority
       </a>
       <a class="d-icon" href="not_found.html">
         <span class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>trash
@@ -67,6 +67,22 @@
 
     <div class="windows">
 
+      <section class="win span-12 prio-win" id="priority">
+        <div class="win-bar">
+          <span class="win-title">priority.now</span>
+          <span class="win-meta">top priority</span>
+          <span class="win-ctrl"><button data-min aria-label="Minimize"></button><button data-max aria-label="Maximize"></button><button data-close aria-label="Close"></button></span>
+        </div>
+        <div class="win-body prio" data-priority>
+          <div class="prio-main">
+            <span class="prio-label"><span class="prio-lvl" data-p-level></span>Top priority right now</span>
+            <h2 class="prio-title" data-p-title>Loading…</h2>
+            <p class="prio-detail" data-p-detail></p>
+            <div class="prio-meta"><span class="chip-s" data-p-cat></span><span class="chip-s" data-p-due hidden></span><span class="chip-s muted" data-p-updated></span></div>
+          </div>
+          <div class="prio-next"><span class="label">After that</span><ol data-p-next></ol><a class="btn small" data-p-link href="projects.html" hidden>Open →</a></div>
+        </div>
+      </section>
       <section class="win span-8" id="whoami">
         <div class="win-bar">
           <span class="win-title">whoami</span>
@@ -93,8 +109,8 @@
           <dl class="kv">
             <dt>Status</dt>   <dd><span class="dot"></span>All systems nominal</dd>
             <dt>Focus</dt>    <dd>Avionics coursework</dd>
-            <dt>Building</dt> <dd>Landing gear system, v2</dd>
-            <dt>Garage</dt>   <dd>1 owned · 3 targets</dd>
+            <dt>Building</dt> <dd>Gear system v2 · ESP32 radar</dd>
+            <dt>Garage</dt>   <dd>1 operational · 2 down · 2 targets</dd>
             <dt>Updated</dt>  <dd class="mono">2026-12-06</dd>
           </dl>
         </div>
@@ -107,10 +123,10 @@
         </div>
         <div class="win-body">
           <ul class="log">
+            <li><a href="project-esp32-radar.html"><time>2026-12</time><span class="tag project">Project</span><span class="t">ESP32 sweeping radar: project opened</span><span class="arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="garage.html#down"><time>2026-12</time><span class="tag project">Garage</span><span class="t">Civic down (alternator) · Camry in service</span><span class="arrow" aria-hidden="true">→</span></a></li>
+            <li><a href="project-civic-audio.html"><time>2026-12</time><span class="tag project">Project</span><span class="t">Civic audio & wiring: complete</span><span class="arrow" aria-hidden="true">→</span></a></li>
             <li><a href="project-majin-cb.html"><time>2026-12</time><span class="tag project">Project</span><span class="t">M.A.J.I.N CB: v2 upgrade planned</span><span class="arrow" aria-hidden="true">→</span></a></li>
-            <li><a href="garage.html"><time>2026-12</time><span class="tag project">Garage</span><span class="t">Garage: targets & dream collection added</span><span class="arrow" aria-hidden="true">→</span></a></li>
-            <li><a href="project-civic-audio.html"><time>2026-11</time><span class="tag project">Project</span><span class="t">Civic: front speakers under diagnosis</span><span class="arrow" aria-hidden="true">→</span></a></li>
-            <li><a href="project-portable-ac.html"><time>2026-11</time><span class="tag project">Project</span><span class="t">Portable AC: no-power fault logged</span><span class="arrow" aria-hidden="true">→</span></a></li>
             <li><a href="journal.html"><time>2026-11</time><span class="tag journal">Journal</span><span class="t">Journal opened</span><span class="arrow" aria-hidden="true">→</span></a></li>
           </ul>
         </div>
@@ -123,8 +139,8 @@
         <div class="win-body">
           <ul class="mini">
             <li><a href="project-majin-cb.html"><div class="row"><b>M.A.J.I.N CB</b><span class="pill active">Active</span></div><p>ESP32 landing gear position, actuation and warning system, housed in a 3D-printed F-22 model.</p></a></li>
-            <li><a href="project-portable-ac.html"><div class="row"><b>Portable AC repair</b><span class="pill paused">Paused</span></div><p>A found 10,000 BTU inverter dual-hose portable AC that shows no power when plugged in.</p></a></li>
-            <li><a href="project-civic-audio.html"><div class="row"><b>Civic audio & wiring</b><span class="pill active">Ongoing</span></div><p>Audio and wiring work on a 2007 Civic: hardwired FM transmitter, toggle-switch ignition, speaker faults.</p></a></li>
+            <li><a href="project-esp32-radar.html"><div class="row"><b>ESP32 sweeping radar</b><span class="pill active">Active</span></div><p>A servo sweeps a distance sensor across an arc while the ESP32 streams each reading to a live radar dashboard.</p></a></li>
+            <li><a href="project-civic-audio.html"><div class="row"><b>Civic audio & wiring</b><span class="pill done">Complete</span></div><p>Audio and wiring work on the 2007 Civic: hardwired FM transmitter and toggle-switch ignition. Complete.</p></a></li>
           </ul>
         </div>
         <div class="win-foot"><span>3 items</span><a href="projects.html">open folder →</a></div>
@@ -140,5 +156,6 @@
   </footer>
 
   <script src="script.js"></script>
+  <script src="ksan-config.js" defer></script>
 </body>
 </html>

@@ -204,3 +204,10 @@ body.g-modal-open { overflow: hidden; }
   .gd-head { padding: 16px 18px 0; } .gd-grid { padding: 14px 18px 20px; }
 }
 .stage-badge[hidden] { display: none; }
+
+/* status groups */
+.g-tabs [role=tab] .sdot { margin-right: -2px; }
+.chip.loc { color: var(--text); border-color: color-mix(in srgb, #d64541 40%, var(--line)); }
+.car.is-down svg { filter: grayscale(.5); opacity: .82; }
+.car.is-down .lamp-r { fill: #d64541; }
+.stage .stage-badge:has(svg path[d^="M12 3 2"]) { color: #d64541; border-color: color-mix(in srgb, #d64541 45%, var(--line)); }

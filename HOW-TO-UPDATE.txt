@@ -8,6 +8,10 @@ FILES
   projects.html           project cards
   project-*.html          one write-up per project
   post.html               blank template for a new project page (not linked)
+  ksan-config.js          YOUR TOP PRIORITY (shown on both desktops)
+  garage-data.js          your vehicles (garage page + OS Garage app)
+  radar.js                radar scope (radar project page + OS Radar app)
+  splash.css              entrance splash before the sign-in
   garage.html             vehicle collection; your cars are listed at the bottom
   os.html                 KSAN OS (desktop with apps, widgets and dock)
   os-data.js              ALL text the OS apps show: profile, projects, milestones,
@@ -20,6 +24,13 @@ FILES
   os.css / os.js          OS only
   script.js               sign-in, theme, clock, window buttons (all pages)
   favicon.svg, robots.txt
+
+YOUR TOP PRIORITY  (ksan-config.js)
+  Shown on the desktop, the KSAN OS desktop, the lock screen and in the
+  terminal ("priority"). Edit title, detail, category, level (high /
+  medium / low), an optional due date (YYYY-MM-DD) and the "next" list.
+  This is the one file that updates everywhere: anything typed into the
+  site itself only saves in that browser.
 
 SIGNING IN
   Username: admin    Password: 1234
@@ -40,18 +51,17 @@ PROJECTS
     2. the OS Projects Hub: the projects list in os-data.js
   Progress = phases marked done. Mark phases "done", "now" or "" (not started).
 
-GARAGE
-  Open garage.html and scroll to "YOUR VEHICLES".
-    category  "owned" | "target" | "dream"
-              Targets and dream cars are always drawn locked, never as owned.
-              When you buy one, change its category to "owned" and add status,
-              specs, mods and needs.
-    example   true shows an EXAMPLE label. All targets ship as examples;
-              set false once a car is really on your list.
-    price / saved   CAD. Savings logged on the page stay in that browser.
-    photo     "images/file.jpg" replaces the drawing with your own photo.
-  Reaching 100% plays an unlock animation; the car still stays "not owned"
-  until you change its category.
+GARAGE  (garage-data.js)
+  One { ... } block per vehicle. Tabs are built automatically:
+    Operational      category "owned" + status "operational"
+    Non-operational  category "owned" + status "down"  (shows "location")
+    Targets          category "target"  (always drawn locked, never owned)
+    Dream            category "dream"
+  Fill in "location" for each car that's down. When you buy a target,
+  change it to category "owned" and give it a status.
+    interior  shows as a chip on targets (e.g. "Cream / white interior")
+    photo     "images/file.jpg" replaces the drawing with your own photo
+    price / saved  CAD; savings logged on the page stay in that browser
 
 KSAN OS
   Text: edit os-data.js (keep the quotes and commas).
@@ -63,8 +73,17 @@ KSAN OS
   export or reset it.
   Weather uses Open-Meteo (free, no key). A visitor picks a city or uses
   their own location; nothing is set by default.
-  Shortcuts: Ctrl K (palette), / (palette), Esc (close window),
-  right-click desktop (menu), Alt Shift N (new note).
+  Press ? inside KSAN OS for every shortcut. The main ones:
+    Ctrl K or /       command palette
+    F3 or Ctrl Up     overview of all windows
+    Alt `             switch windows (hold Alt)
+    Ctrl Alt <- ->    switch workspace (Ctrl Alt 1-4 to jump)
+    Ctrl Alt L        lock screen
+    Drag to an edge   snap a window left / right / full screen
+  Radar app: shows a simulation. To plot real data, have the ESP32 serve a
+  WebSocket that sends "angle,distance" per step, and type its address
+  (ws://...) into the app. Browsers block ws:// from an https page, so
+  for live mode open KSAN locally or over http.
 
 ACCENT COLOUR
   Visitors can change it in OS > Settings. The default lives in style.css

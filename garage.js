@@ -1,5 +1,5 @@
 /* KSAN garage — owned vehicles, locked acquisition targets and the dream collection.
-   Vehicle data lives at the bottom of garage.html (window.GARAGE). */
+   Vehicle data lives in garage-data.js (window.GARAGE). */
 (function () {
   var root = document.querySelector('[data-garage]');
   var DATA = window.GARAGE;
@@ -48,6 +48,8 @@
     }
   };
   var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  var PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
+  var WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17v.5"/></svg>';
   var STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg>';
 
   function carSVG(type, mini) {
@@ -72,21 +74,22 @@
   }
 
   /* ---------- state ---------- */
-  var CATS = ['owned', 'target', 'dream'];
-  var LABEL = { owned: 'Owned', target: 'Target', dream: 'Dream' };
+  var CATS = ['operational', 'down', 'target', 'dream'];
+  var LABEL = { operational: 'Operational', down: 'Non-operational', target: 'Target', dream: 'Dream' };
   var STATUS = { operational: ['active', 'Operational'], attention: ['paused', 'Needs attention'], down: ['down', 'Out of service'] };
+  function catOf(c) { var k = c.category || 'owned'; return k === 'owned' ? (c.status === 'operational' ? 'operational' : 'down') : k; }
   var byCat = {};
-  CATS.forEach(function (k) { byCat[k] = DATA.filter(function (c) { return (c.category || 'owned') === k; }); });
+  CATS.forEach(function (k) { byCat[k] = DATA.filter(function (c) { return catOf(c) === k; }); });
   var cat = (location.hash || '').replace('#', '');
-  if (CATS.indexOf(cat) < 0) cat = byCat.owned.length ? 'owned' : 'target';
+  if (cat === 'owned') cat = 'operational';
+  if (CATS.indexOf(cat) < 0) cat = CATS.filter(function (k) { return byCat[k].length; })[0];
   var idx = 0;
   var list = function () { return byCat[cat]; };
 
   $$('[data-n]').forEach(function (b) { b.textContent = byCat[b.dataset.n].length; });
   var meta = $('[data-g-meta]');
   if (meta) {
-    var ok = byCat.owned.filter(function (c) { return c.status === 'operational'; }).length;
-    meta.textContent = byCat.owned.length + ' owned · ' + ok + ' operational · ' + byCat.target.length + ' targets';
+    meta.textContent = (byCat.operational.length + byCat.down.length) + ' owned · ' + byCat.operational.length + ' operational · ' + byCat.down.length + ' down · ' + byCat.target.length + ' targets';
   }
 
   /* ---------- tabs ---------- */
@@ -122,7 +125,7 @@
     var locked = isLocked(c);
     var foot = locked
       ? '<span class="gc-prog"><i style="width:' + progress(c) + '%"></i></span><span class="gc-sub">' + progress(c) + '% · ' + esc(c.priority || '') + '</span>'
-      : '<span class="gc-sub"><span class="sdot is-' + esc(c.status) + '"></span>' + esc((STATUS[c.status] || STATUS.operational)[1]) + '</span>';
+      : '<span class="gc-sub"><span class="sdot is-' + esc(c.status) + '"></span>' + esc(c.status === 'operational' ? 'Operational' : 'At: ' + (c.location || 'not set')) + '</span>';
     return '<button type="button" class="gcard ' + (locked ? 'is-locked is-' + c.category : '') + (progress(c) >= 100 && locked ? ' is-ready' : '') + '" data-i="' + i + '">' +
       '<span class="gc-art">' + visual(c, true) + (locked ? '<span class="gc-lock">' + (c.category === 'dream' ? STAR : LOCK) + '</span>' : '') + '</span>' +
       '<span class="gc-name"><b>' + esc(c.make) + ' ' + esc(c.model) + '</b><span>' + esc(c.year) + (c.example ? ' · example' : '') + '</span></span>' + foot + '</button>';
@@ -151,17 +154,19 @@
     if (!isLocked(c)) {
       var st = STATUS[c.status] || STATUS.operational;
       h += '<div class="spec-name"><span class="label">' + esc(c.year) + ' · ' + esc(c.make) + '</span><h2>' + esc(c.model) + '</h2><p>' + esc(c.trim) + '</p></div>';
-      h += '<div class="chips"><span class="pill ' + st[0] + '">' + st[1] + '</span><span class="chip">Owned</span></div>';
+      h += '<div class="chips"><span class="pill ' + st[0] + '">' + st[1] + '</span><span class="chip">Owned</span>' +
+        (c.status !== 'operational' ? '<span class="chip loc">' + PIN + 'Location: ' + esc(c.location || 'not set') + '</span>' : '') + '</div>';
       if (c.note) h += '<p class="g-note">' + esc(c.note) + '</p>';
       h += kv(c.specs);
       var open = (c.needs || []).filter(function (n) { return !n.done; }).length;
-      h += '<div><span class="label">Needs · ' + open + ' open</span><ul class="needs">' +
-        (c.needs || []).map(function (n) { return '<li class="' + (n.done ? 'done' : '') + '">' + esc(n.item) + '</li>'; }).join('') + '</ul></div>';
+      h += '<div><span class="label">Needs · ' + open + ' open</span>' + ((c.needs || []).length ? '<ul class="needs">' +
+        c.needs.map(function (n) { return '<li class="' + (n.done ? 'done' : '') + '">' + esc(n.item) + '</li>'; }).join('') + '</ul>' : '<p class="g-fine">Nothing logged. Add items in garage-data.js.</p>') + '</div>';
     } else {
       h += '<div class="spec-name"><span class="label">' + (c.category === 'dream' ? 'Dream · ' : 'Target · ') + esc(c.year) + '</span><h2>' + esc(c.make) + ' ' + esc(c.model) + '</h2><p>' + esc(c.trim) + '</p></div>';
       h += '<div class="chips"><span class="chip lock">' + (c.category === 'dream' ? STAR + 'Dream' : LOCK + 'Locked · not owned') + '</span>' +
         '<span class="chip">Priority: ' + esc(c.priority || '—') + '</span><span class="chip">' + esc(c.timeline || '—') + '</span>' +
-        (c.example ? '<span class="chip example">Example target</span>' : '') + '</div>';
+        (c.interior ? '<span class="chip">' + esc(c.interior) + '</span>' : '') +
+        (c.example ? '<span class="chip example">Example</span>' : '') + '</div>';
       h += progressBlock(c);
       h += kv(c.specs);
     }
@@ -176,14 +181,15 @@
     var c = list()[idx], locked = isLocked(c), n = list().length;
     $('[data-g-num]').textContent = pad2(idx + 1);
     $('[data-g-count]').textContent = LABEL[cat].toUpperCase() + ' ' + pad2(idx + 1) + ' / ' + pad2(n);
-    $('[data-g-badge]').innerHTML = locked ? (c.category === 'dream' ? STAR + 'Dream collection' : LOCK + 'Locked') : '';
-    $('[data-g-badge]').hidden = !locked;
+    var down = !locked && c.status !== 'operational';
+    $('[data-g-badge]').innerHTML = locked ? (c.category === 'dream' ? STAR + 'Dream collection' : LOCK + 'Locked') : down ? WARN + 'Out of service' : '';
+    $('[data-g-badge]').hidden = !locked && !down;
     var stage = $('[data-g-stage]');
     stage.dataset.cat = cat;
     $('[data-g-prev]').disabled = $('[data-g-next]').disabled = n < 2;
 
     var car = $('[data-g-car]');
-    car.className = 'car' + (locked ? ' is-locked is-' + c.category : '') + (locked && progress(c) >= 100 ? ' is-ready' : '');
+    car.className = 'car' + (locked ? ' is-locked is-' + c.category : '') + (locked && progress(c) >= 100 ? ' is-ready' : '') + (down ? ' is-down' : '');
     if (c.color) car.style.setProperty('--paint', c.color); else car.style.removeProperty('--paint');
     car.innerHTML = visual(c) + (locked ? '<span class="car-lock">' + (c.category === 'dream' ? STAR : LOCK) + '</span>' : '');
     if (dir && !reduce) { void car.offsetWidth; car.classList.add(dir > 0 ? 'in-next' : 'in-prev'); }
@@ -203,7 +209,7 @@
   var modal = $('[data-g-modal]'), detail = $('[data-g-detail]'), lastFocus = null;
   function detailHTML(c) {
     var locked = isLocked(c), h = '<div class="gd-hero ' + (locked ? 'is-locked is-' + c.category : '') + '"' + (c.color ? ' style="--paint:' + esc(c.color) + '"' : '') + '><div class="car">' + visual(c) + '</div></div>';
-    h += '<div class="gd-head"><div><span class="label">' + esc(LABEL[c.category || 'owned']) + ' · ' + esc(c.year) + '</span><h2 id="g-detail-title">' + esc(c.make) + ' ' + esc(c.model) + '</h2><p class="muted">' + esc(c.trim) + '</p></div>';
+    h += '<div class="gd-head"><div><span class="label">' + esc(LABEL[catOf(c)]) + ' · ' + esc(c.year) + '</span><h2 id="g-detail-title">' + esc(c.make) + ' ' + esc(c.model) + '</h2><p class="muted">' + esc(c.trim) + '</p></div>';
     h += locked ? '<span class="chip lock">' + (c.category === 'dream' ? STAR + 'Dream' : LOCK + 'Not owned') + '</span>' : '<span class="pill ' + (STATUS[c.status] || STATUS.operational)[0] + '">' + (STATUS[c.status] || STATUS.operational)[1] + '</span>';
     h += '</div><div class="gd-grid"><div><span class="label">Specifications</span>' + kv(c.specs) + '</div><div>';
     if (locked) {
@@ -213,8 +219,9 @@
       if (c.example) h += '<p class="g-fine">Example target: listed as an idea, not a confirmed purchase plan. Prices are rough used-market targets; edit them in garage.html.</p>';
     } else {
       if (c.note) h += '<p class="g-note">' + esc(c.note) + '</p>';
-      h += '<span class="label">Modifications</span><ul class="needs mods">' + (c.mods || []).map(function (m) { return '<li class="done">' + esc(m) + '</li>'; }).join('') + '</ul>';
-      h += '<span class="label">Needs</span><ul class="needs">' + (c.needs || []).map(function (n) { return '<li class="' + (n.done ? 'done' : '') + '">' + esc(n.item) + '</li>'; }).join('') + '</ul>';
+      if (c.status !== 'operational') h += '<dl class="kv"><dt>Location</dt><dd>' + esc(c.location || 'not set') + '</dd></dl>';
+      if ((c.mods || []).length) h += '<span class="label">Modifications</span><ul class="needs mods">' + c.mods.map(function (m) { return '<li class="done">' + esc(m) + '</li>'; }).join('') + '</ul>';
+      h += '<span class="label">Needs</span>' + ((c.needs || []).length ? '<ul class="needs">' + c.needs.map(function (n) { return '<li class="' + (n.done ? 'done' : '') + '">' + esc(n.item) + '</li>'; }).join('') + '</ul>' : '<p class="g-fine">Nothing logged.</p>');
     }
     return h + '</div></div>';
   }
@@ -287,5 +294,9 @@
     else if (e.key === 'Enter' && e.target === document.body) openDetail();
   });
 
+  window.addEventListener('hashchange', function () {
+    var h = location.hash.replace('#', ''); if (h === 'owned') h = 'operational';
+    if (CATS.indexOf(h) > -1 && h !== cat) setCat(h);
+  });
   setCat(cat);
 })();

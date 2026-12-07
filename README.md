@@ -33,6 +33,12 @@ and JavaScript, no build step. Works on GitHub Pages, Neocities or any static ho
 
 3. When the DNS check passes (can take up to a day), tick **Enforce HTTPS**.
 
+## What to edit
+
+- `ksan-config.js`: your top priority (shows on both desktops)
+- `garage-data.js`: your vehicles, status and locations
+- `os-data.js`: everything the OS apps show (projects, resume, notes…)
+
 ## Updating
 
 Edit a file on github.com (pencil icon) or upload a replacement with the same
