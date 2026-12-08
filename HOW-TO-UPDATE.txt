@@ -11,7 +11,9 @@ FILES
   ksan-config.js          YOUR TOP PRIORITY (shown on both desktops)
   garage-data.js          your vehicles (garage page + OS Garage app)
   radar.js                radar scope (radar project page + OS Radar app)
-  terminal.js             the ksh terminal (KSAN OS opens straight to it)
+  terminal.js / term.css  the ksh terminal (KSAN OS opens straight to it)
+  demo.html               public showcase page (Demo button on the sign-in);
+  demo.css / demo.js      runs on sample data, never reads your saved data
   splash.css              entrance splash before the sign-in
   garage.html             vehicle collection; your cars are listed at the bottom
   os.html                 KSAN OS (desktop with apps, widgets and dock)
@@ -40,6 +42,17 @@ SIGNING IN
   real protection, put the site behind Cloudflare Access (free) or similar.
   To change the password: hash it with SHA-256 and replace PASS_HASH in
   script.js (USER_HASH for the username).
+
+GARAGE BUILD PLANS  (garage-data.js)
+  Targets and dream cars can have: about (the write-up; a blank line
+  starts a new paragraph), build (a list of stages with parts and output)
+  and sitsAt (the stage the finished car will sit at). Instructions are
+  at the top of the TARGETS section in the file.
+
+DEMO PAGE  (demo.html)
+  Open to anyone, no sign-in. All text is in demo.html; the sample data
+  for the live terminal is near the bottom of demo.js (projects, garage,
+  tasks, eBank). Nothing typed there is saved.
 
 JOURNAL
   Copy the block between "NEW ENTRY TEMPLATE" and "to here" in journal.html,

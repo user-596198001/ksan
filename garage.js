@@ -34,6 +34,12 @@
       lines: 'M70 128 L540 124 M305 106 L305 166 M200 106 L200 160',
       lampF: [536, 115, 20, 8], lampR: [40, 123, 8, 12], wheels: [140, 460], r: 34, wy: 168
     },
+    coupe: {
+      body: 'M36 160 L36 134 Q38 120 64 114 L170 105 Q218 74 276 66 L330 66 Q372 70 406 100 L478 106 Q552 110 564 134 L564 160 Q564 168 554 168 L506 168 A44 44 0 0 0 414 168 L186 168 A44 44 0 0 0 94 168 L46 168 Q36 168 36 160 Z',
+      glass: 'M196 103 Q230 78 272 72 L300 72 L300 103 Z M310 72 L330 72 Q364 76 394 101 L310 103 Z',
+      lines: 'M64 128 L548 124 M305 105 L305 160 M86 150 Q140 100 194 150 M406 150 Q460 100 514 150',
+      lampF: [540, 114, 20, 7], lampR: [36, 122, 8, 11], wheels: [140, 460], r: 36, wy: 168
+    },
     hatch: {
       body: 'M45 160 L45 120 Q48 95 75 88 L120 70 Q150 58 200 56 L330 56 Q380 60 430 98 L515 106 Q552 110 556 135 L556 160 Q556 168 546 168 L500 168 A40 40 0 0 0 420 168 L180 168 A40 40 0 0 0 100 168 L55 168 Q45 168 45 160 Z',
       glass: 'M95 96 L130 72 Q160 64 200 63 L250 63 L250 98 Z M260 63 L328 63 Q370 67 410 98 L260 99 Z',
@@ -168,6 +174,7 @@
         (c.interior ? '<span class="chip">' + esc(c.interior) + '</span>' : '') +
         (c.example ? '<span class="chip example">Example</span>' : '') + '</div>';
       h += progressBlock(c);
+      if (c.sitsAt) h += '<div class="g-sits"><span class="label">Planned build · sits at</span><b>' + esc(c.sitsAt.output) + '</b><span>' + esc(c.sitsAt.label) + '</span></div>';
       h += kv(c.specs);
     }
     h += '<div class="actions g-actions"><button class="btn" type="button" data-g-open>Full details <span class="kbd">↵</span></button>' +
@@ -207,6 +214,23 @@
 
   /* ---------- detail window ---------- */
   var modal = $('[data-g-modal]'), detail = $('[data-g-detail]'), lastFocus = null;
+  /* description + stage-by-stage build plan (targets and dream cars) */
+  function buildHTML(c) {
+    var h = '';
+    if (c.about) h += '<span class="label">About this car</span>' + String(c.about).split('\n\n').map(function (t) { return '<p class="g-note g-about">' + esc(t) + '</p>'; }).join('');
+    if ((c.build || []).length) {
+      var hp = function (b) { var m = String(b.output || '').match(/(\d{3})/); return m ? +m[1] : 0; };
+      var top = Math.max.apply(null, c.build.map(hp)) || 1;
+      h += '<span class="label">Build plan' + (c.sitsAt ? ' · sits at ' + esc(c.sitsAt.output) : '') + '</span><ol class="g-build">' + c.build.map(function (b) {
+        var final = c.sitsAt && b.stage === c.sitsAt.stage;
+        return '<li' + (final ? ' class="final"' : '') + '><div class="gb-h"><b>' + esc(b.stage) + (final ? ' <em>target</em>' : '') + '</b><span>' + esc(b.output || '') + '</span></div>' +
+          '<span class="gb-bar"><i style="width:' + Math.round(100 * hp(b) / top) + '%"></i></span>' +
+          ((b.parts || []).length ? '<ul>' + b.parts.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</li>';
+      }).join('') + '</ol>';
+      if (c.buildNote) h += '<p class="g-fine">' + esc(c.buildNote) + '</p>';
+    }
+    return h;
+  }
   function detailHTML(c) {
     var locked = isLocked(c), h = '<div class="gd-hero ' + (locked ? 'is-locked is-' + c.category : '') + '"' + (c.color ? ' style="--paint:' + esc(c.color) + '"' : '') + '><div class="car">' + visual(c) + '</div></div>';
     h += '<div class="gd-head"><div><span class="label">' + esc(LABEL[catOf(c)]) + ' · ' + esc(c.year) + '</span><h2 id="g-detail-title">' + esc(c.make) + ' ' + esc(c.model) + '</h2><p class="muted">' + esc(c.trim) + '</p></div>';
@@ -216,6 +240,7 @@
       h += progressBlock(c, true);
       h += '<dl class="kv"><dt>Priority</dt><dd>' + esc(c.priority || '—') + '</dd><dt>Timeline</dt><dd>' + esc(c.timeline || '—') + '</dd><dt>Status</dt><dd>' + (progress(c) >= 100 ? 'Target reached. Mark it owned in garage.html once bought.' : 'Saving') + '</dd></dl>';
       h += '<form class="g-log" data-g-log novalidate><label class="label" for="g-amt">Log savings (CAD)</label><div class="row"><input class="input" id="g-amt" name="amt" type="number" inputmode="decimal" min="0" max="1000000" step="50" placeholder="e.g. 500"><button class="btn primary" type="submit">Add</button><button class="btn" type="button" data-g-reset>Reset</button></div><p class="g-msg" data-g-msg aria-live="polite"></p></form>';
+      h += buildHTML(c);
       if (c.example) h += '<p class="g-fine">Example target: listed as an idea, not a confirmed purchase plan. Prices are rough used-market targets; edit them in garage.html.</p>';
     } else {
       if (c.note) h += '<p class="g-note">' + esc(c.note) + '</p>';

@@ -426,7 +426,7 @@
   var tasks = store('ksan.tasks') || [
     { id: uid(), text: 'Trace Civic front speaker wiring', done: false },
     { id: uid(), text: 'Switch the Civic to 5W-30 for winter', done: false },
-    { id: uid(), text: 'Log the first AC diagnosis check', done: false },
+    { id: uid(), text: 'Test the radar sweep on the bench', done: false },
   ];
   function saveTasks() { store('ksan.tasks', tasks); emit('tasks'); }
   var notes = store('ksan.notes') || [{ id: uid(), title: 'Scratchpad', body: 'Quick notes save automatically in this browser.', t: Date.now() }];
@@ -802,11 +802,39 @@
       t.bind();
     } });
 
-  /* ---------- Developer Terminal (engine lives in terminal.js) ---------- */
+  /* ---------- Terminal (engine lives in terminal.js) — with tabs ---------- */
   app({ id: 'terminal', title: 'Terminal', file: 'ksh — tty1', icon: 'terminal', w: 880, h: 560, dock: true, desk: true, flush: true, keys: 'shell console cli commands ksh bash',
     render: function (body) {
       if (!window.KSANTerminal) { body.innerHTML = '<p class="empty-note" style="padding:20px">terminal.js failed to load.</p>'; return; }
-      window.KSANTerminal(body, KSANOS);
+      body.innerHTML = '<div class="tt"><nav class="tt-bar" data-ttbar role="tablist" aria-label="Terminal tabs"></nav><div class="tt-panes" data-ttp></div></div>';
+      var bar = $('[data-ttbar]', body), panes = $('[data-ttp]', body), tabsL = [], cur = 0, seq = 0;
+      var ctl = {
+        add: function () {
+          if (tabsL.length >= 8) { notify('Terminal', 'Up to 8 tabs.', 'terminal'); return; }
+          seq++; var pane = document.createElement('div'); pane.className = 'tt-pane'; panes.appendChild(pane);
+          tabsL.push({ pane: pane, n: seq });
+          window.KSANTerminal(pane, KSANOS, { tabs: ctl, host: 'tty' + seq, primary: tabsL.length === 1 });
+          ctl.go(tabsL.length - 1);
+        },
+        close: function () {
+          if (tabsL.length <= 1) { closeWin('terminal'); return; }
+          var t = tabsL.splice(cur, 1)[0]; t.pane.remove(); ctl.go(Math.min(cur, tabsL.length - 1));
+        },
+        next: function () { ctl.go((cur + 1) % tabsL.length); },
+        go: function (i) {
+          if (!tabsL[i]) return; cur = i;
+          tabsL.forEach(function (t, k) { t.pane.hidden = k !== i; });
+          draw(); var inp = tabsL[i].pane.querySelector('.term-in input'); if (inp) setTimeout(function () { inp.focus(); }, 0);
+          var f = W.terminal && $('.win-title', W.terminal.el); if (f) f.textContent = 'ksh — tty' + tabsL[i].n;
+        }
+      };
+      function draw() {
+        bar.innerHTML = tabsL.map(function (t, k) { return '<button type="button" role="tab" aria-selected="' + (k === cur) + '" data-tk="' + k + '">tty' + t.n + (tabsL.length > 1 ? '<span data-tx="' + k + '" aria-label="Close tab" title="Close (Alt+W)">×</span>' : '') + '</button>'; }).join('') +
+          '<button type="button" class="tt-add" data-tadd title="New tab (Alt+T)" aria-label="New tab">+</button>';
+        $$('[data-tk]', bar).forEach(function (b) { b.addEventListener('click', function (e) { if (e.target.dataset.tx) { cur = +e.target.dataset.tx; ctl.close(); return; } ctl.go(+b.dataset.tk); }); });
+        $('[data-tadd]', bar).addEventListener('click', ctl.add);
+      }
+      ctl.add();
     } });
 
   /* ---------- Media Gallery ---------- */

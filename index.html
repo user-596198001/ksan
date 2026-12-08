@@ -59,7 +59,10 @@
         <form data-signin autocomplete="off" novalidate>
           <input class="input" name="username" type="text" placeholder="username" aria-label="Username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" required>
           <input class="input" name="password" type="password" placeholder="password" aria-label="Password" autocomplete="off" maxlength="128" required>
-          <button class="btn primary" type="submit" aria-label="Sign in">→</button>
+          <div class="signin-row">
+            <a class="btn demo-btn" href="demo.html" aria-label="View the KSAN OS demo">Demo <span aria-hidden="true">↗</span></a>
+            <button class="btn primary" type="submit" aria-label="Sign in">→</button>
+          </div>
           <p class="signin-msg" data-msg aria-live="polite"></p>
         </form>
       </div>

@@ -370,36 +370,6 @@ button.tile { cursor: pointer; transition: border-color .15s, transform .15s; } 
 .lamp.on.red { background: #ff5a4a; color: #2d0703; box-shadow: 0 0 16px -2px #ff5a4a; animation: lamp-flash 1s steps(1) infinite; }
 @keyframes lamp-flash { 50% { background: #3a1512; color: #7c2a22; box-shadow: none; } }
 
-/* terminal */
-.term { --t-bg: #0f1114; --t-fg: #d7dbe0; --t-dim: #7d848d; --t-acc: #ff6a26; --t-ok: #46d07f; --t-err: #ff6b5e; --t-warn: #f2c14e; --t-blue: #7fb4ff; --t-ps: #46d07f;
-  position: relative; height: 100%; min-height: 280px; display: flex; flex-direction: column; background: var(--t-bg); color: var(--t-fg); font: var(--tsize, 13.5px)/1.55 var(--mono); }
-.term[data-tt=phosphor] { --t-bg: #071007; --t-fg: #7dff9b; --t-dim: #3e8a50; --t-acc: #b6ff6a; --t-ok: #7dff9b; --t-blue: #6affd2; --t-ps: #b6ff6a; text-shadow: 0 0 6px rgba(125,255,155,.35); }
-.term[data-tt=amber] { --t-bg: #120c02; --t-fg: #ffbf5a; --t-dim: #9a6d2a; --t-acc: #ffd27a; --t-ok: #ffd27a; --t-blue: #ffcf8a; --t-ps: #ffd27a; text-shadow: 0 0 6px rgba(255,191,90,.3); }
-.term[data-tt=paper] { --t-bg: #f7f6f2; --t-fg: #1c1c1b; --t-dim: #8a877f; --t-acc: #d14000; --t-ok: #1a7f45; --t-err: #c4372d; --t-warn: #a87400; --t-blue: #2457c5; --t-ps: #1a7f45; }
-.term-out { flex: 1; overflow: auto; padding: 14px 16px 4px; white-space: pre-wrap; word-break: break-word; scrollbar-width: thin; }
-.term-out > div { min-height: 1em; }
-.term-out .echo { color: var(--t-fg); margin-top: 6px; }
-.term-out .logo { color: var(--t-acc); line-height: 1.05; font-size: .82em; margin: 4px 0 8px; }
-.term-out .t-res { animation: t-in .14s ease both; }
-@keyframes t-in { from { opacity: 0; transform: translateY(2px); } }
-.term .p-u { color: var(--t-ps); } .term .p-d { color: var(--t-blue); }
-.term .c-ok { color: var(--t-ok); } .term .c-err { color: var(--t-err); } .term .c-warn { color: var(--t-warn); } .term .c-acc { color: var(--t-acc); }
-.term .c-dim { color: var(--t-dim); } .term .c-blue { color: var(--t-blue); } .term b { color: inherit; font-weight: 600; }
-.term .c-inv { background: var(--t-fg); color: var(--t-bg); }
-.term mark { background: color-mix(in srgb, var(--t-acc) 35%, transparent); color: inherit; border-radius: 2px; }
-.term .ov { text-decoration: overline; }
-.t-run { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--t-fg) 30%, transparent); text-underline-offset: 3px; }
-.t-run:hover, .t-run:focus-visible { color: var(--t-acc); text-decoration-color: currentColor; outline: none; }
-.term-in { display: flex; align-items: center; gap: 8px; padding: 6px 16px 4px; border-top: 1px solid color-mix(in srgb, var(--t-fg) 8%, transparent); }
-.term-in.busy .term-ps::after { content: " …"; color: var(--t-dim); }
-.term-ps { white-space: nowrap; }
-.term-in input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--t-fg); font: inherit; caret-color: var(--t-acc); text-shadow: inherit; }
-.term-hint { min-height: 1.4em; padding: 0 16px 8px; font-size: .82em; color: var(--t-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.term-ed { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; background: var(--t-bg); }
-.term-ed header, .term-ed footer { display: flex; justify-content: space-between; padding: 6px 14px; background: var(--t-fg); color: var(--t-bg); font-size: .85em; }
-.term-ed footer { background: transparent; color: var(--t-dim); border-top: 1px solid color-mix(in srgb, var(--t-fg) 12%, transparent); }
-.term-ed textarea { flex: 1; border: 0; outline: none; resize: none; padding: 12px 16px; background: transparent; color: var(--t-fg); font: inherit; caret-color: var(--t-acc); }
-.term-matrix { position: absolute; inset: 0; z-index: 4; }
 
 /* gallery */
 .gal { position: relative; }
@@ -760,7 +730,4 @@ button.tile { cursor: pointer; transition: border-color .15s, transform .15s; } 
 :root[data-motion=reduce] *, :root[data-motion=reduce] *::before, :root[data-motion=reduce] *::after { animation: none !important; transition: none !important; }
 .warrange li > span { display: flex; gap: 2px; }
 .warrange .icon-btn .ic { width: 14px; height: 14px; }
-.t-banner { display: inline-grid; gap: 2px; margin: 4px 0; }
-.t-banner > span { display: flex; gap: 2px; }
-.t-banner i { width: .55em; height: .55em; border-radius: 1px; background: transparent; }
-.t-banner i.on { background: var(--t-acc); box-shadow: 0 0 6px color-mix(in srgb, var(--t-acc) 45%, transparent); }
+

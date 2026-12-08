@@ -1,6 +1,26 @@
 KSAN — changelog
 ================
 
+v2.2 (Dec 8, 2026) — terminal 2.2 + demo page
+- Terminal starts blank: no banner, just a prompt. Press F1 (or the
+  "commands" button) for a searchable command list: click to insert,
+  double-click to run.
+- Terminal tabs (up to 8): + button, Alt+T new, Alt+W close, Alt+1-9.
+- About 45 new commands (183 in total): cut, sed, tr, seq, diff, json,
+  jq, base64, xxd, morse, repeat, watch, time, every, jobs, bookmark, du,
+  series/parallel, RC, reactance, resonance, AWG, dB, ADC, servo, PWM,
+  wind correction, ETA, fuel, TAS, Mach, runway wind, passgen, entropy,
+  ipcalc, port, caesar/rot13, colour, clock, Game of Life.
+- New demo.html: a product showcase of KSAN OS with a live, sandboxed
+  terminal (sample data, nothing saved). Linked from the "Demo" button
+  on the sign-in screen; no sign-in needed.
+- Terminal styles moved into term.css (shared by os.html and demo.html).
+- Garage: targets now have a full write-up and a stage-by-stage build
+  plan showing what each car will sit at (C300: Stage 2, ~290 hp;
+  320i: Stage 2, ~250 hp; estimates from published tuner figures).
+  New dream cars: BMW M2 Widebody (G87) and Porsche 911 Widebody (992),
+  with a new coupe drawing.
+
 v2.1 (Dec 6, 2026) — terminal
 - KSAN OS now opens straight to the terminal.
 - New ksh 2.0 engine (terminal.js): pipes, redirects (> >>), && || ;,
