@@ -292,3 +292,5 @@ code { font: .9em var(--mono); padding: 1px 6px; border-radius: 5px; background:
 .bank-vis { max-width: 520px; width: 100%; }
 .cars { justify-content: safe center; }
 @media (min-width: 1000px) { .car-card { flex: 1 1 0; width: auto; max-width: 300px; min-width: 230px; } .cars { padding-left: 22px; padding-right: 22px; max-width: 1124px; margin: 0 auto; } }
+
+.install-btn { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; }

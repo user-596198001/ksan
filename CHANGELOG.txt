@@ -1,6 +1,11 @@
 KSAN — changelog
 ================
 
+v2.3 (Dec 8, 2026) — installable app
+- KSAN installs as a desktop/phone app from Chrome, Edge or Safari, with
+  its own icon and window, and works offline (manifest + service worker).
+- Shortcuts on the app icon: KSAN OS, Garage, Demo.
+
 v2.2 (Dec 8, 2026) — terminal 2.2 + demo page
 - Terminal starts blank: no banner, just a prompt. Press F1 (or the
   "commands" button) for a searchable command list: click to insert,

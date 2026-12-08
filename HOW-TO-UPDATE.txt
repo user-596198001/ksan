@@ -49,6 +49,16 @@ GARAGE BUILD PLANS  (garage-data.js)
   and sitsAt (the stage the finished car will sit at). Instructions are
   at the top of the TARGETS section in the file.
 
+INSTALL AS AN APP  (manifest.webmanifest, sw.js, icon-*.png)
+  KSAN can be installed like a desktop app and works offline.
+  1. GitHub repo > Settings > Pages: tick "Enforce HTTPS" (required).
+  2. Open the site in Chrome or Edge and click the install icon at the
+     right end of the address bar (or menu > Cast, save and share >
+     Install page as app). On iPhone: Share > Add to Home Screen.
+  After you edit a file on GitHub, the app shows the new version on the
+  second open (it loads from its offline copy first, then updates).
+  Data typed into the app stays in the app, separate from the browser.
+
 DEMO PAGE  (demo.html)
   Open to anyone, no sign-in. All text is in demo.html; the sample data
   for the live terminal is near the bottom of demo.js (projects, garage,

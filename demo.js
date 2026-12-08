@@ -1,3 +1,19 @@
+
+/* ---------- installable app: offline cache (sw.js) ---------- */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+
+/* show an "Install" pill when the browser offers installation */
+(function () {
+  var deferred = null, cta = document.querySelector('.lnav-cta');
+  if (!cta) return;
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'lnav-link install-btn'; b.hidden = true; b.textContent = 'Install app';
+  cta.insertBefore(b, cta.firstChild);
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; b.hidden = false; });
+  b.addEventListener('click', function () { if (!deferred) return; deferred.prompt(); deferred.userChoice.finally(function () { deferred = null; b.hidden = true; }); });
+  window.addEventListener('appinstalled', function () { b.hidden = true; });
+})();
 /* KSAN OS — demo / showcase page.
    Everything here runs on sample data. The live terminal is the real KSAN
    engine (terminal.js) connected to an in-memory sandbox, so nothing you type
