@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="KSAN Linux · blackbox — a keyboard-first tiling environment with a simulated security lab.">
+  <meta name="theme-color" content="#07090a">
+  <title>blackbox — ksan linux</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>try{if(sessionStorage.getItem('archive-auth')!=='1')location.replace('index.html');}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="term.css">
+  <link rel="stylesheet" href="linux.css">
+</head>
+<body>
+  <div class="lx" data-lx>
+    <header class="lx-bar">
+      <div class="lx-l">
+        <a class="lx-mark" href="desktop.html" title="Exit to the KSAN desktop" aria-label="Exit to the KSAN desktop"><i></i></a>
+        <nav class="lx-ws" data-ws aria-label="Workspaces"></nav>
+        <button type="button" class="lx-b" data-lay title="Cycle layout (Alt T / M / G)">[]=</button>
+        <button type="button" class="lx-b" data-launch title="Launcher (Alt D)" aria-label="Open launcher">+</button>
+      </div>
+      <div class="lx-c" data-title></div>
+      <div class="lx-r" aria-live="off">
+        <span data-net></span><span data-cpu></span><span data-mem></span><span data-bat></span><span class="lx-clock" data-clock></span>
+      </div>
+      <div class="lx-menu" data-menu hidden>
+        <label><span>run</span><input data-mq type="text" autocomplete="off" spellcheck="false" aria-label="Run a program" maxlength="80"></label>
+        <ul data-ml role="listbox" aria-label="Programs"></ul>
+      </div>
+    </header>
+
+    <main class="lx-area" data-area id="main" tabindex="-1">
+      <section class="lx-empty" data-empty>
+        <div class="lx-logo" aria-hidden="true"><i></i></div>
+        <h1>blackbox</h1>
+        <p>KSAN Linux · workspace <span data-wsn>1</span> is empty</p>
+        <div class="lx-start"><button type="button" data-spawn="term">terminal</button><button type="button" data-spawn="lab">netmap</button><button type="button" data-spawn="ctf">ctf</button><button type="button" data-spawn="htop">htop</button><button type="button" data-spawn="scratch">scratch</button></div>
+        <div data-keys></div>
+      </section>
+    </main>
+
+    <div class="lx-notes" data-notes aria-live="polite"></div>
+    <div class="lx-lock" data-lock hidden><b data-lt></b><span>locked · press any key</span></div>
+    <div class="lx-boot" data-boot aria-hidden="true"><ol></ol></div>
+  </div>
+  <script src="terminal.js" defer></script>
+  <script src="linux.js" defer></script>
+</body>
+</html>

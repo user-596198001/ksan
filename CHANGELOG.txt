@@ -1,6 +1,38 @@
 KSAN — changelog
 ================
 
+v3.2 (Dec 8, 2026) — Academics, Linux, assistant, KSAN TV
+- OS desktop: icons sit in one tight, fixed grid (2 columns on desktop,
+  3 on short screens, 4-up on phones). The centre priority card is gone;
+  the priority still lives in the widget rail and on the lock screen.
+  The terminal no longer opens at startup (turn it back on in Settings).
+- Assistant on the home screen: an "Ask KSAN" bar under the clock. Local
+  mode works offline and acts on your data: add tasks (with dates like
+  "friday"), reminders, expenses, notes, school deadlines; answers "what's
+  due", GPA and per-course grades; opens apps; searches. Optional Claude
+  mode uses your own Anthropic API key, stored only in this browser, with
+  the same actions as tools. No AI is built in without a key.
+- Academics (top tab + OS app, shared data): Year > term > course with
+  credits, weighted assessments or a final %, SAIT letter grades and grade
+  points, term / year / cumulative GPA, "average needed" to reach each
+  letter, notes, deadlines (also on the OS calendar and in search), a
+  study-tools hub, export/import. Courses are pre-filled; grades are blank
+  for you to enter. Credits default to 3: check them against your transcript.
+- Counter lab (inside Academics): MOD-N ripple counter on 2x 74LS112 + 74LS20.
+  Up (decode N -> CLR) or down (decode 1111 -> load N-1), live schematic,
+  ripple animation, LEDs + 7-segment, timing diagram, state table,
+  breadboard wiring list and pinouts.
+- Linux (top tab, linux.html): "blackbox", a keyboard-first tiling desktop
+  (master/stack, mono, grid; 6 workspaces; dmenu-style launcher; status bar)
+  with terminals, htop, netmap, a CTF board, scratch pad and rain. The lab
+  network 10.13.37.0/24 and every host in it are simulated in the page.
+  Its files are kept separately (ksan.lx.*) from KSAN OS.
+- KSAN TV (tv.html + OS app): a 2005-style video site for your own uploads:
+  upload with thumbnail, channel page, watch page with a retro player,
+  views, star rating, comments, favourites, related videos, search,
+  categories. Videos are stored in this browser (IndexedDB), not on a server.
+- Terminal: api.extend hook so a page can add commands.
+
 v3.1 (Dec 8, 2026) — garage sketches, games, a shorter demo
 - Garage: every vehicle now has its own drawn side profile (car-sketch.js),
   tuned per car: stance, roofline, wheels, brakes, widebody flares, the

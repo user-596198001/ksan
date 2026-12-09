@@ -92,3 +92,14 @@ holds `blobs` (imported files) and `snaps` (snapshots).
 sh src/build_js.sh      # rebuilds os.js, terminal.js and the game files (minified if terser is installed)
 python3 src/make_sw.py  # refreshes the offline cache list in sw.js
 ```
+
+
+## v3.2 additions
+| File | Role |
+|---|---|
+| academics.js / academics.css / academics.html | `KSANAcademics(host, ctx)`; data in `ksan.academics`; `.summary()` / `.ensure()` for other modules |
+| counter.js | `KSANCounter(host)`, loaded by Academics on demand |
+| assistant.js | `KSANAssistant(host, ctx)`, OS-only; settings in `ksan.assistant` |
+| tv.js / tv.css / tv.html | `KSANTV(host, ctx)`; IndexedDB `ksan-tv` (meta + blobs); channel prefs in `ksan.tv` |
+| linux.html / linux.js / linux.css | standalone tiling environment; storage prefixed `ksan.lx.` |
+| src/os.10.js | registers academics, tv, assistant, linux apps; desk/dock; ask bar; calendar + search hooks; `os.html#app=<id>&arg=<x>` deep links |

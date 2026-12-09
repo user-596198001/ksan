@@ -1,14 +1,20 @@
 /* KSAN offline cache (service worker). Lets KSAN install as an app and
    run without internet. The version below changes on every rebuild, so
    visitors pick up new files on their next visit. */
-var VERSION = 'ksan-000f1e4c89';
+var VERSION = 'ksan-be02cbd185';
 var FILES = [
 "./",
 "404.html",
+"academics-page.js",
+"academics.css",
+"academics.html",
+"academics.js",
 "apple-touch-icon.png",
+"assistant.js",
 "car-sketch.js",
 "chess.html",
 "chess.js",
+"counter.js",
 "demo.css",
 "demo.html",
 "demo.js",
@@ -26,6 +32,9 @@ var FILES = [
 "index.html",
 "journal.html",
 "ksan-config.js",
+"linux.css",
+"linux.html",
+"linux.js",
 "manifest.webmanifest",
 "os-data.js",
 "os.css",
@@ -41,7 +50,10 @@ var FILES = [
 "splash.css",
 "style.css",
 "term.css",
-"terminal.js"
+"terminal.js",
+"tv.css",
+"tv.html",
+"tv.js"
 ];
 
 self.addEventListener('install', function (e) {
