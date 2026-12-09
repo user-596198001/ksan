@@ -113,3 +113,15 @@ python3 src/make_sw.py  # refreshes the offline cache list in sw.js
 | range-counter.js | `KSANRangeCounter(host)`, the DIGI 235 any-range counter |
 | desktop.js | desktop.html school and garage snapshots |
 | src/css/ + src/mincss.js | readable stylesheets, minified into the root by build_js.sh |
+
+## v3.4 additions
+| File | Role |
+|---|---|
+| apps/casino/index.html | High Limit Room shell (gated like the other pages; `?embed=1` hides the site bar for the OS window) |
+| apps/casino/casino.js | `KC.fair` (commit/reveal RNG), `KC.cards` (shoes, Fisher-Yates), lobby, routing, drawers |
+| apps/casino/components/*.js | wallet (`ksan.casino.wallet`), betting (chips, bet books), animations + sound, statistics (`ksan.casino.stats`), leaderboard |
+| apps/casino/games/*.js | blackjack, baccarat, roulette, slots, plinko; each calls `KC.register(id, { mount })` and adds a verifier to `KC.fair.verifiers` |
+| apps/casino/assets/ | original SVG icons and textures, synthesised WAV sounds |
+
+Casino storage keys: `ksan.casino.wallet`, `ksan.casino.fair`, `ksan.casino.stats`, `ksan.casino.mute`, `ksan.casino.rou`.
+The casino files are plain (not minified) and are served as-is; `src/make_sw.py` adds everything under `apps/` to the offline cache.

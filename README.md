@@ -40,6 +40,10 @@ everything, **Ctrl Alt Q** for quick settings. Your own records (tasks,
 expenses, services, projects, files) stay in your browser; back them up from
 **Settings → Privacy & data**. See `ARCHITECTURE.md` for how it works.
 
+The **High Limit Room** tab (`apps/casino/`) is a play-money casino: blackjack,
+baccarat, roulette, slots and plinko with provably fair, verifiable results.
+Chips have no cash value and can't be bought or cashed out.
+
 ## What to edit
 
 - `ksan-config.js`: your top priority (shows on both desktops)

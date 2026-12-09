@@ -97,10 +97,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /* ---------------------------------------------------------- hero mini terminal */
   var mterm = $('[data-mterm]');
   var SCRIPT = [
-    ['$ ', 'neofetch'], ['', '<em>operator@tty1</em>\nos     KSAN OS 3.1\nshell  ksh · 180+ commands\nwm     4 workspaces\n'],
+    ['$ ', 'neofetch'], ['', '<em>operator@tty1</em>\nos     KSAN OS 3.4 · 42 apps\nshell  ksh · 180+ commands\nwm     4 workspaces\n'],
     ['$ ', 'metar CYYC'], ['', 'wind 270° 15G25 kt · vis 15 SM\ntemp −5 °C · QNH 1013 hPa  <b>VFR</b>\n'],
     ['$ ', 'garage status'], ['', '<b>●</b> daily driver   operational\n<em>▲</em> project car    alternator\n'],
-    ['$ ', 'open radar'], ['', '<b>opening radar.dash</b>\n']
+    ['$ ', 'open casino'], ['', '<b>opening High Limit Room</b>\n']
   ];
   function runMini() {
     if (!mterm) return;
@@ -322,11 +322,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (host && window.KSANCarSketch) {
     var CARS = [
-      { id: 'c63', body: 'sedan', color: '#3b3d42', label: 'Performance sedan · owned' },
-      { id: 'm2wb', body: 'coupe', color: '#2f6fed', label: 'Widebody coupe · wishlist' },
       { id: 'camry', body: 'sedan', color: '#c8c3b8', label: 'Daily driver · owned' },
+      { id: 'civic', body: 'sedan', color: '#9aa3ad', label: 'Project car · owned' },
+      { id: '328i', body: 'sedan', color: '#2b3a55', label: 'Weekend sedan · owned' },
       { id: 'c300', body: 'sedan', color: '#d9dadc', category: 'target', label: 'Next car · blueprint until bought' },
-      { id: '911wb', body: 'coupe', color: '#c9ccd1', label: 'Rear-engine widebody · wishlist' },
+      { id: 'm2', body: 'coupe', color: '#2f6fed', label: 'Dream car · not owned' },
+      { id: '911', body: 'coupe', color: '#c9ccd1', label: 'Dream car · not owned' },
     ];
     host.innerHTML = CARS.map(function (c, i) { return '<figure class="sk" style="--paint:' + c.color + '">' + window.KSANCarSketch(c, { blueprint: c.category === 'target' }) + '<figcaption>' + c.label + '</figcaption></figure>'; }).join('');
     dots.innerHTML = CARS.map(function (c, i) { return '<button type="button" aria-label="Show ' + c.label + '"></button>'; }).join('');
@@ -345,13 +346,121 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       for (var r = 7; r >= 0; r--) for (var f = 0; f < 8; f++) { var s = r * 16 + f, p = st.b[s]; h += '<i class="' + ((r + f) % 2 ? 'l' : 'd') + (last && (s === last[0] || s === last[1]) ? ' hl' : '') + '">' + (p ? '<span class="' + (p & 8 ? 'b' : 'w') + '">' + G[p & 7] + '︎</span>' : '') + '</i>'; }
       mb.innerHTML = h;
     }
-    function reset() { st = E.fromFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'); k = 0; last = null; draw(); }
+    function reset() { st = E.fromFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'); k = 0; last = null; draw(); try { document.dispatchEvent(new CustomEvent('ksan-demo-move', { detail: { ply: -1, st: st, E: E } })); } catch (e) {} }
     reset();
     if (!still) setInterval(function () {
       if (!mb.getBoundingClientRect().width) return;
       if (k >= GAME.length) { if (k++ > GAME.length + 3) reset(); return; }
       var m = E.legal(st).filter(function (x) { return E.uci(x) === GAME[k]; })[0]; if (!m) { reset(); return; }
-      E.make(st, m); last = [m.from, m.to]; k++; draw();
+      E.make(st, m); last = [m.from, m.to]; k++; draw(); try { document.dispatchEvent(new CustomEvent('ksan-demo-move', { detail: { ply: k - 1, st: st, E: E, mate: E.legal(st).length === 0 } })); } catch (e) {}
     }, 1100);
   }
+})();
+
+
+/* ---------- 3.4 showcase: app list, KLinux mock, chess coach, fairness demo ---------- */
+(function () {
+  'use strict';
+  var $ = function (q) { return document.querySelector(q); };
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* hero car: drawn by the same sketcher the garage uses */
+  var mc = $('[data-mcar]'); if (mc && window.KSANCarSketch) mc.innerHTML = window.KSANCarSketch({ id: 'camry', body: 'sedan' }, {});
+
+  /* every app in KSAN OS, by category */
+  var APPS = [['Dashboard', 'Productivity'], ['Planner', 'Productivity'], ['Tasks & Reminders', 'Productivity'], ['Projects', 'Productivity'], ['Journal', 'Productivity'], ['Quick Notes', 'Productivity'], ['Habit Tracker', 'Productivity'], ['Goals & Achievements', 'Productivity'], ['Focus', 'Productivity'], ['Finance', 'Productivity'], ['Contacts', 'Productivity'], ['Assistant', 'Productivity'],
+    ['Academics', 'School'], ['Aviation Study Centre', 'Specialised'], ['Knowledge Library', 'Specialised'], ['Bench', 'Specialised'], ['Radar', 'Specialised'], ['Garage', 'Specialised'], ['Analytics', 'Specialised'],
+    ['Chess', 'Games'], ['Arcade', 'Games'], ['High Limit Room', 'Games'],
+    ['KSAN TV', 'Media'], ['Photos', 'Media'], ['Media Gallery', 'Media'], ['Music', 'Media'], ['Sketch', 'Media'],
+    ['Terminal', 'System'], ['Files', 'System'], ['KLinux', 'System'], ['Settings', 'System'], ['System Monitor', 'System'], ['Activity Centre', 'System'],
+    ['Text Editor', 'Utilities'], ['Document Viewer', 'Utilities'], ['Archive Manager', 'Utilities'], ['Calculator', 'Utilities'], ['Clock', 'Utilities'],
+    ['Resume', 'About'], ['Readme', 'About'], ['About', 'About']];
+  var al = $('[data-applist]'); if (al) al.innerHTML = APPS.map(function (a) { return '<li>' + esc(a[0]) + '<small>' + esc(a[1]) + '</small></li>'; }).join('');
+
+  /* KLinux mock: clock and a typed terminal */
+  var gc = $('[data-gclock]'), gt = $('[data-gterm]');
+  function gclock() { if (gc) { var d = new Date(); gc.textContent = d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) + '  ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } }
+  gclock(); setInterval(gclock, 15000);
+  if (gt) {
+    var G = [['ls ~/lab', '<em>capture.pcap</em>  <em>notes.md</em>  <em>targets.txt</em>\n'], ['lab up', 'tun0 <b>up</b> · 10.13.37.0/24 (simulated)\n'], ['nmap 10.13.37.5', 'PORT   STATE  SERVICE\n22/tcp <b>open</b>   ssh\n80/tcp <b>open</b>   http\n'], ['ctf', 'flags  <u>3 / 12</u> · next: <em>web-02</em>\n']];
+    var html = '', i = 0;
+    var P = '<b>operator@klinux</b>:<em>~</em>$ ';
+    (function step() {
+      if (i >= G.length) { if (still) return; return setTimeout(function () { html = ''; i = 0; step(); }, 3500); }
+      var c = G[i++], k = 0;
+      if (still) { html += P + c[0] + '\n' + c[1]; gt.innerHTML = html; return step(); }
+      (function type() { gt.innerHTML = html + P + c[0].slice(0, k) + '▍'; if (k++ < c[0].length) return setTimeout(type, 70 + Math.random() * 60); html += P + c[0] + '\n' + c[1]; gt.innerHTML = html; setTimeout(step, 900); })();
+    })();
+  }
+
+  /* chess: live built-in evaluation and coach notes for the replayed 1858 game */
+  var NOTES = {
+    '-1': ['Replaying Paul Morphy\'s 1858 "Opera Game". Watch how fast development wins.', 'good'],
+    3: ['Philidor Defence. Solid, but passive for Black.', 'good'],
+    5: ['This pin gives up the bishop pair soon. An inaccuracy.', 'inaccuracy'],
+    10: ['Bishop to c4 aims straight at f7. Development with a threat.', 'best'],
+    12: ['Queen b3 attacks f7 and b7 at once: a double attack.', 'best'],
+    17: ['b5? Black loses time while still undeveloped. A mistake.', 'mistake'],
+    18: ['Knight takes b5! A piece sacrifice to rip open lines to the king.', 'brilliant'],
+    22: ['Castling queenside brings the rook to the d-file at once.', 'best'],
+    24: ['Rook takes d7! Removing the defender.', 'best'],
+    30: ['Queen b8+!! The queen is given up to deflect the knight.', 'brilliant'],
+    32: ['Rook d8 is checkmate. Every white piece joined the attack.', 'best'] };
+  var fill = $('[data-evalfill]'), etxt = $('[data-evaltxt]'), coach = $('[data-coach]'), tag = $('[data-coachtag]');
+  document.addEventListener('ksan-demo-move', function (e) {
+    var d = e.detail, E = d.E, st = d.st, cp = 0;
+    try { var v = E.evaluate(st); cp = st.turn ? -v : v; } catch (x) {}
+    if (d.mate) cp = 9999;
+    var pct = 50 + 50 * (2 / (1 + Math.exp(-cp / 400)) - 1);
+    if (fill) fill.style.height = Math.max(3, Math.min(97, pct)).toFixed(1) + '%';
+    if (etxt) etxt.textContent = d.mate ? '#' : (cp >= 0 ? '+' : '') + (cp / 100).toFixed(1);
+    var n = NOTES[String(d.ply)];
+    if (n && coach) { coach.textContent = n[0]; tag.textContent = n[1]; tag.className = 'x-tag ' + n[1]; }
+  });
+
+  /* RTP bars */
+  document.querySelectorAll('.x-rtp b').forEach(function (b) { var v = b.style.getPropertyValue('--v'); if (v) b.parentNode.style.setProperty('--w', v); });
+  var rt = $('.x-returns');
+  if (rt && 'IntersectionObserver' in window) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { rt.classList.add('in'); o.disconnect(); } }, { threshold: .3 }).observe(rt);
+
+  /* fairness demo: the same commit / reveal / verify the casino uses */
+  var box = $('[data-fairdemo]'); if (!box) return;
+  var sub = window.crypto && crypto.subtle, enc = new TextEncoder();
+  var RED = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+  var seed = '', hash = '', nonce = 0, rolled = [];
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function rand() { var a = new Uint8Array(32); crypto.getRandomValues(a); return hex(a.buffer); }
+  function sha(t) { return sub.digest('SHA-256', enc.encode(t)).then(hex); }
+  function hmac(key, msg) { return sub.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']).then(function (k) { return sub.sign('HMAC', k, enc.encode(msg)); }); }
+  /* unbiased 0..36 from the HMAC bytes by rejection sampling */
+  function pocket(buf) { var u = new Uint8Array(buf); for (var i = 0; i + 4 <= u.length; i += 4) { var x = ((u[i] << 24) >>> 0) + (u[i + 1] << 16) + (u[i + 2] << 8) + u[i + 3]; var lim = Math.floor(4294967296 / 37) * 37; if (x < lim) return x % 37; } return null; }
+  function roll(s, n) { return hmac(s, 'demo:' + n + ':0').then(function (b) { var p = pocket(b); return p == null ? hmac(s, 'demo:' + n + ':1').then(pocket) : p; }); }
+  var q = function (k) { return box.querySelector(k); };
+  function paint(n) { var el = q('[data-fr]'); el.classList.remove('spin', 'r', 'k', 'g'); el.textContent = n; el.classList.add(n === 0 ? 'g' : RED.indexOf(n) > -1 ? 'r' : 'k'); }
+  function fresh() {
+    if (!sub) { q('[data-fh]').textContent = 'Web Crypto needs a secure (https) page.'; q('[data-fspin]').disabled = true; return; }
+    seed = rand(); nonce = 0; rolled = [];
+    sha(seed).then(function (h) { hash = h; q('[data-fh]').textContent = h; });
+    q('[data-fr]').textContent = '?'; q('[data-fr]').className = 'x-pocket'; q('[data-fsrow]').hidden = true; q('[data-fvrow]').hidden = true; q('[data-freveal]').disabled = true;
+  }
+  q('[data-fspin]').addEventListener('click', function () {
+    if (!seed) return; var el = q('[data-fr]'); el.classList.add('spin'); nonce++;
+    var n0 = nonce; roll(seed, n0).then(function (n) { rolled.push(n); setTimeout(function () { paint(n); q('[data-freveal]').disabled = false; }, still ? 0 : 600); });
+  });
+  q('[data-freveal]').addEventListener('click', function () {
+    q('[data-fs]').textContent = seed; q('[data-fsrow]').hidden = false;
+    var shown = seed, hashShown = hash, results = rolled.slice();
+    sha(shown).then(function (h) {
+      return Promise.all(results.map(function (_, i) { return roll(shown, i + 1); })).then(function (again) {
+        var ok = h === hashShown && again.join() === results.join();
+        var v = q('[data-fv]'); v.className = ok ? 'x-ok' : 'x-bad';
+        v.textContent = ok ? '✓ hash matches · ' + results.length + ' spin' + (results.length > 1 ? 's' : '') + ' recomputed: ' + again.join(', ') : '✗ mismatch';
+        q('[data-fvrow]').hidden = false; q('[data-freveal]').disabled = true;
+        seed = ''; setTimeout(fresh, 4000);
+      });
+    });
+  });
+  q('[data-fnew]').addEventListener('click', fresh);
+  fresh();
 })();

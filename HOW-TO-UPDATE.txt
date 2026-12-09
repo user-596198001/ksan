@@ -14,6 +14,7 @@ FILES
   terminal.js / term.css  the ksh terminal (KSAN OS opens straight to it)
   demo.html               public showcase page (Demo button on the sign-in);
   demo.css / demo.js      runs on sample data, never reads your saved data
+  apps/casino/            High Limit Room (edit these files directly; no build step)
   splash.css              entrance splash before the sign-in
   garage.html             vehicle collection; your cars are listed at the bottom
   os.html                 KSAN OS (desktop with apps, widgets and dock)

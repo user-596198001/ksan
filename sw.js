@@ -1,7 +1,7 @@
 /* KSAN offline cache (service worker). Lets KSAN install as an app and
    run without internet. The version below changes on every rebuild, so
    visitors pick up new files on their next visit. */
-var VERSION = 'ksan-9ab9b010f9';
+var VERSION = 'ksan-8087049b1c';
 var FILES = [
 "./",
 "404.html",
@@ -56,7 +56,36 @@ var FILES = [
 "terminal.js",
 "tv.css",
 "tv.html",
-"tv.js"
+"tv.js",
+"apps/casino/casino.css",
+"apps/casino/casino.js",
+"apps/casino/index.html",
+"apps/casino/components/animations.js",
+"apps/casino/components/betting.js",
+"apps/casino/components/leaderboard.js",
+"apps/casino/components/statistics.js",
+"apps/casino/components/wallet.js",
+"apps/casino/assets/images/damask.svg",
+"apps/casino/assets/images/felt.svg",
+"apps/casino/assets/icons/baccarat.svg",
+"apps/casino/assets/icons/blackjack.svg",
+"apps/casino/assets/icons/chip.svg",
+"apps/casino/assets/icons/logo.svg",
+"apps/casino/assets/icons/plinko.svg",
+"apps/casino/assets/icons/roulette.svg",
+"apps/casino/assets/icons/slots.svg",
+"apps/casino/assets/sounds/big.wav",
+"apps/casino/assets/sounds/card.wav",
+"apps/casino/assets/sounds/chip.wav",
+"apps/casino/assets/sounds/lose.wav",
+"apps/casino/assets/sounds/spin.wav",
+"apps/casino/assets/sounds/tick.wav",
+"apps/casino/assets/sounds/win.wav",
+"apps/casino/games/baccarat.js",
+"apps/casino/games/blackjack.js",
+"apps/casino/games/plinko.js",
+"apps/casino/games/roulette.js",
+"apps/casino/games/slots.js"
 ];
 
 self.addEventListener('install', function (e) {

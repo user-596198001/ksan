@@ -159,8 +159,8 @@
     });
     splash.querySelector('[data-enter]').focus({ preventScroll: true });
 
-    /* v3.3 detail: module list, live telemetry, heading rose, ticker */
-    var MODS = [['Desktop', 'home'], ['Journal', 'notes'], ['Projects', '3 builds'], ['Garage', 'showroom'], ['Academics', 'GPA · counters'], ['KSAN OS', '41 apps'], ['KLinux', 'GNOME-style'], ['Chess', 'Stockfish 18'], ['KSAN TV', 'video']];
+    /* v3.3+ detail: module list, live telemetry, heading rose, ticker */
+    var MODS = [['Desktop', 'home'], ['Journal', 'notes'], ['Projects', '3 builds'], ['Garage', 'showroom'], ['Academics', 'GPA · counters'], ['KSAN OS', '42 apps'], ['KLinux', 'GNOME-style'], ['Chess', 'Stockfish 18'], ['KSAN TV', 'video'], ['High Limit', '5 tables']];
     var mods = splash.querySelector('[data-sp-mods]');
     if (mods) MODS.forEach(function (m, i) { setTimeout(function () { if (entered) return; var li = document.createElement('li'); li.innerHTML = '<span>' + m[0] + '</span><i><em></em></i><small>' + m[1] + '</small>'; mods.appendChild(li); requestAnimationFrame(function () { li.classList.add('on'); }); }, still ? 0 : 300 + i * 140); });
     var rose = splash.querySelector('[data-sp-rose]'), hdg = 0, tgt = 0;
@@ -178,7 +178,7 @@
     telemetry(); var telT = setInterval(function () { if (entered) return clearInterval(telT); telemetry(); }, 1000);
     (function spin() { if (entered || !rose) return; hdg += ((tgt - hdg + 540) % 360 - 180) * .08; if (hdg < 0) hdg += 360; rose.style.transform = 'rotate(' + (-hdg) + 'deg)'; requestAnimationFrame(spin); })();
     var tickEl = splash.querySelector('[data-sp-tick]');
-    if (tickEl) { var msg = 'KSAN OS 3.3 ✦ Academics: grades, GPA and counter labs ✦ Garage showroom ✦ KLinux desktop with a simulated security lab ✦ Chess with Stockfish 18 analysis and a coach ✦ KSAN TV ✦ ksh terminal ✦ works offline as an app ✦ '; tickEl.innerHTML = '<span>' + msg + msg + '</span>'; }
+    if (tickEl) { var msg = 'KSAN OS 3.4 ✦ High Limit Room: provably fair blackjack, baccarat, roulette, slots and plinko ✦ Academics: grades, GPA and counter labs ✦ Garage showroom ✦ KLinux desktop with a simulated security lab ✦ Chess with Stockfish 18 analysis and a coach ✦ KSAN TV ✦ ksh terminal ✦ works offline as an app ✦ '; tickEl.innerHTML = '<span>' + msg + msg + '</span>'; }
   }
 
   /* ---- top priority panel (fed by ksan-config.js) ---- */

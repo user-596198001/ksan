@@ -1,6 +1,44 @@
 KSAN — changelog
 ================
 
+v3.4 (Dec 9, 2026) — High Limit Room and a new demo page
+- New "High Limit Room" tab in the top bar (apps/casino/), also in KSAN OS
+  as an app, on the desktop quick-launch strip and on the splash screen.
+  Five tables share one play-chip bankroll per player (10,000 to start,
+  refill any time). Chips have no cash value.
+  - Blackjack: five seats (you, extra players on this device, or basic-
+    strategy bots), 6 decks, 3 to 2, dealer hits soft 17, no hole card
+    (original bets only lose to a dealer blackjack), double after split,
+    split to four hands, surrender. Lucky Lucky side bet: suited 777 200,
+    suited 678 100, 777 50, 678 25, suited 21 15, 21 3, 20 and 19 pay 2;
+    its exact return (96.05% on six decks) is calculated in the page.
+  - EZ Baccarat: no commission, Dragon 7 (40 to 1) and Panda 8 (25 to 1)
+    side bets, 8 decks, bead plate and big road. Exact returns are
+    calculated by enumerating every card combination.
+  - Roulette: European (0) or American (0/00) wheel, every inside and
+    outside bet including splits, streets, corners, six lines and the
+    American top line; hot/cold numbers with a reminder that spins are
+    independent.
+  - Flight Deck Slots: 3 reels, 5 lines, original symbols; 96.50% return,
+    checked over all 15,625 stop combinations.
+  - Plinko: 8, 12 or 16 rows, low/medium/high risk; each board's return is
+    calculated from the binomial odds and shown before you play.
+- Provably fair: every result comes from HMAC-SHA256(server seed, client
+  seed:nonce:n). The SHA-256 hash of the server seed is shown before any
+  bet; revealing the seed lets the Fairness drawer recompute past rounds.
+  Unbiased sampling (rejection) and Fisher-Yates shuffles. A chi-square
+  test over 7,400 draws was consistent with a fair wheel.
+- Statistics (your return vs the theoretical return, histograms against
+  the expected odds), a leaderboard of players on this device, sound
+  effects (synthesised, with a mute switch) and reduced-motion support.
+- Demo page rewritten as a dark product page covering everything: windows
+  and workspaces, search, planning tools, aviation and electronics tools,
+  Academics, the assistant, KSAN TV, backups, all 42 apps, KLinux, Garage,
+  the live terminal, chess with a coach and a live evaluation bar, the High
+  Limit Room with a working commit/reveal demo and a table of calculated
+  returns, installing for offline use, privacy and tech specs.
+- Offline cache now includes the casino files.
+
 v3.3 (Dec 9, 2026) — KLinux, chess analysis, garage showroom, range counter
 - Chess: a Stockfish 18 evaluation bar beside the board updates after
   every move. You can step back through earlier moves (◀ ▶, arrow keys,
