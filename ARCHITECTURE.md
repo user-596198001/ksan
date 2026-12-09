@@ -103,3 +103,13 @@ python3 src/make_sw.py  # refreshes the offline cache list in sw.js
 | tv.js / tv.css / tv.html | `KSANTV(host, ctx)`; IndexedDB `ksan-tv` (meta + blobs); channel prefs in `ksan.tv` |
 | linux.html / linux.js / linux.css | standalone tiling environment; storage prefixed `ksan.lx.` |
 | src/os.10.js | registers academics, tv, assistant, linux apps; desk/dock; ask bar; calendar + search hooks; `os.html#app=<id>&arg=<x>` deep links |
+
+
+## v3.3 additions
+| File | Role |
+|---|---|
+| klinux.html / klinux.js / klinux.css | KLinux desktop; storage prefixed `ksan.lx.`; `window.KLinux` test hooks |
+| engine/stockfish-18-lite-single.{js,wasm} | Stockfish 18 lite (GPLv3, see engine/Copying.txt), loaded lazily by chess.js in a worker |
+| range-counter.js | `KSANRangeCounter(host)`, the DIGI 235 any-range counter |
+| desktop.js | desktop.html school and garage snapshots |
+| src/css/ + src/mincss.js | readable stylesheets, minified into the root by build_js.sh |

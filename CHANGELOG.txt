@@ -1,6 +1,39 @@
 KSAN — changelog
 ================
 
+v3.3 (Dec 9, 2026) — KLinux, chess analysis, garage showroom, range counter
+- Chess: a Stockfish 18 evaluation bar beside the board updates after
+  every move. You can step back through earlier moves (◀ ▶, arrow keys,
+  or click a move) while the game stays live. New time controls: 1, 3|2,
+  5, 10 and 10|5 minutes, now also against the bot. New original piece
+  set in a chunky, shaded style. A coach panel on the right explains the
+  engine's best move in an attacking, Tal-inspired voice, grades your
+  moves (brilliant to blunder), warns about undefended pieces and can draw
+  the best-move arrow. With an API key saved in the KSAN assistant it can
+  also answer questions through Claude.
+- KLinux (replaces the tiling "Linux" page; linux.html now redirects): a
+  GNOME/Ubuntu-style desktop with floating windows (drag, snap to halves,
+  maximise, minimise, resize), dock, Activities overview, app grid,
+  calendar, quick settings (brightness, night light, dark style, lab VPN),
+  lock screen and working apps: Terminal, Files, Text Editor, Settings,
+  System Monitor, Calculator, Web, Netmap and CTF. Files, the editor and
+  the terminal share one file system. Artwork and branding are original.
+- Garage: redesigned as a night-time showroom (racing-game style): car
+  select rail, turntable, HUD panel with power/torque bars taken from the
+  data, savings and road-ready meters, a paint shop (P) and keyboard
+  shortcuts. Car drawings were rebuilt from each model's real dimensions so
+  the shapes match the actual cars. Dream collection trimmed to the BMW M2
+  and Porsche 911 Carrera S; the widebody labels were removed.
+- Academics: the DIGI 235 any-range counter (74112 x2, 74LS20, 7447) is
+  now part of the Counter lab, restyled for KSAN, next to the MOD-N counter.
+- Desktop page: quick-launch strip and an even grid of windows with equal
+  row heights; new school and garage snapshot windows.
+- Splash: module list, live telemetry, a heading rose that follows the
+  pointer, version chips and a feature ticker.
+- Faster: every stylesheet is minified at build time (readable copies in
+  src/css); the 7 MB chess engine loads only when chess opens and is cached
+  for offline use after that.
+
 v3.2 (Dec 8, 2026) — Academics, Linux, assistant, KSAN TV
 - OS desktop: icons sit in one tight, fixed grid (2 columns on desktop,
   3 on short screens, 4-up on phones). The centre priority card is gone;

@@ -159,3 +159,11 @@ ACCENT COLOUR
 NOTES
   All links are relative: open index.html straight from your computer to
   preview changes before uploading.
+
+
+Stylesheets (v3.3)
+------------------
+Edit the readable CSS in src/css/, then run src/build_js.sh. It writes
+minified copies to the site root (npm i csso to minify; without it the
+files are copied as-is). Editing the root .css files directly works, but
+the next build will overwrite those edits.

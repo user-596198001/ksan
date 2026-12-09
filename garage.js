@@ -25,6 +25,21 @@
   function saved(c) { return (+c.saved || 0) + (+logged[c.id] || 0); }
   function progress(c) { return c.price ? Math.min(100, Math.round(saved(c) / c.price * 100)) : 0; }
   function isLocked(c) { return c.category !== 'owned'; }
+  /* paint shop: colour overrides kept in this browser */
+  var paints = store('ksan.garage.paint') || {};
+  function paintOf(c) { return paints[c.id] || c.color || ''; }
+  var SWATCH = [['#f2f2f0', 'Alpine white'], ['#c9ccd1', 'GT silver'], ['#5b5f66', 'Gunmetal'], ['#1d1f24', 'Obsidian'], ['#c8c3b8', 'Desert beige'], ['#b3261e', 'Guards red'], ['#2f6fed', 'Electric blue'], ['#0f3b5f', 'Deep navy'], ['#2e6b3f', 'Racing green'], ['#ff7a00', 'Lava orange'], ['#e8c400', 'Signal yellow'], ['#6a2c91', 'Twilight purple']];
+  /* performance read-outs, only from numbers written in garage-data.js */
+  function num(re, c) { var t = Object.keys(c.specs || {}).filter(function (k) { return re.test(k); }).map(function (k) { return c.specs[k]; }).join(' '); return t; }
+  function stats(c) {
+    var out = [], o = c.category === 'target' && c.sitsAt ? c.sitsAt.output : num(/output/i, c), hp = (String(o).match(/(\d{2,4})\s*hp/) || [])[1], tq = (String(o).match(/(\d{2,4})\s*lb-ft/) || [])[1];
+    if (hp) out.push(['Power', +hp, 650, hp + ' hp' + (c.category === 'target' && c.sitsAt ? ' planned' : '')]);
+    if (tq) out.push(['Torque', +tq, 650, tq + ' lb-ft']);
+    if (isLocked(c) && c.price) out.push(['Savings', progress(c), 100, progress(c) + '%']);
+    if (!isLocked(c)) { var n = (c.needs || []).length, d = (c.needs || []).filter(function (x) { return x.done; }).length; out.push(['Road-ready', n ? Math.round(100 * d / n) : 100, 100, n ? d + ' / ' + n + ' jobs' : 'no open jobs']); }
+    return out;
+  }
+  function statsHTML(c) { var st = stats(c); return st.length ? '<div class="gx-stats">' + st.map(function (x) { return '<div class="gx-stat"><span>' + esc(x[0]) + '</span><b>' + esc(x[3]) + '</b><i><em data-w="' + Math.min(100, Math.round(100 * x[1] / x[2])) + '"></em></i></div>'; }).join('') + '</div>' : ''; }
 
   /* ---------- side-profile drawings (front of the car on the right) ---------- */
   var SHAPES = {
@@ -133,7 +148,7 @@
     var foot = locked
       ? '<span class="gc-prog"><i style="width:' + progress(c) + '%"></i></span><span class="gc-sub">' + progress(c) + '% · ' + esc(c.priority || '') + '</span>'
       : '<span class="gc-sub"><span class="sdot is-' + esc(c.status) + '"></span>' + esc(c.status === 'operational' ? 'Operational' : 'At: ' + (c.location || 'not set')) + '</span>';
-    return '<button type="button" class="gcard ' + (locked ? 'is-locked is-' + c.category : '') + (progress(c) >= 100 && locked ? ' is-ready' : '') + '" data-i="' + i + '">' +
+    return '<button type="button" class="gcard ' + (locked ? 'is-locked is-' + c.category : '') + (progress(c) >= 100 && locked ? ' is-ready' : '') + '" data-i="' + i + '"' + (paintOf(c) ? ' style="--paint:' + esc(paintOf(c)) + '"' : '') + '>' +
       '<span class="gc-art">' + visual(c, true) + (locked ? '<span class="gc-lock">' + (c.category === 'dream' ? STAR : LOCK) + '</span>' : '') + '</span>' +
       '<span class="gc-name"><b>' + esc(c.make) + ' ' + esc(c.model) + '</b><span>' + esc(c.year) + (c.example ? ' · example' : '') + '</span></span>' + foot + '</button>';
   }
@@ -178,6 +193,7 @@
       if (c.sitsAt) h += '<div class="g-sits"><span class="label">Planned build · sits at</span><b>' + esc(c.sitsAt.output) + '</b><span>' + esc(c.sitsAt.label) + '</span></div>';
       h += kv(c.specs);
     }
+    h = h.replace('</p></div>', '</p></div>' + statsHTML(c));
     h += '<div class="actions g-actions"><button class="btn" type="button" data-g-open>Full details <span class="kbd">↵</span></button>' +
       (c.link ? '<a class="btn" href="' + esc(c.link) + '">Build log →</a>' : '') + '</div>';
     return h;
@@ -199,7 +215,9 @@
     var car = $('[data-g-car]');
     car.className = 'car' + (locked ? ' is-locked is-' + c.category : '') + (locked && progress(c) >= 100 ? ' is-ready' : '') + (down ? ' is-down' : '');
     if (c.color) car.style.setProperty('--paint', c.color); else car.style.removeProperty('--paint');
-    car.innerHTML = visual(c) + (locked ? '<span class="car-lock">' + (c.category === 'dream' ? STAR : LOCK) + '</span>' : '');
+    var pc = paintOf(c); if (pc) car.style.setProperty('--paint', pc);
+    car.innerHTML = visual(c) + '<div class="car-refl" aria-hidden="true">' + visual(c, true) + '</div>' + (locked ? '<span class="car-lock">' + (c.category === 'dream' ? STAR : LOCK) + '</span>' : '');
+    drawPaint(c);
     if (dir && !reduce) { void car.offsetWidth; car.classList.add(dir > 0 ? 'in-next' : 'in-prev'); }
 
     var spec = $('[data-g-spec]');
@@ -208,6 +226,15 @@
     fillBars(spec);
     $('[data-g-open]', spec).addEventListener('click', openDetail);
     $$('.gcard', rail).forEach(function (b, i) { b.setAttribute('aria-current', i === idx ? 'true' : 'false'); });
+  }
+  var paintEl = $('[data-g-paint]');
+  function drawPaint(c) {
+    if (!paintEl) return;
+    if (c.category === 'target') { paintEl.innerHTML = ''; paintEl.hidden = true; return; }
+    paintEl.hidden = false;
+    paintEl.innerHTML = '<button type="button" class="gx-pbtn" data-ptog aria-expanded="' + (paintEl.classList.contains('open')) + '">Paint</button><div class="gx-sw">' + SWATCH.map(function (w) { return '<button type="button" style="--c:' + w[0] + '" data-sw="' + w[0] + '" title="' + esc(w[1]) + '" aria-label="' + esc(w[1]) + '"' + (paintOf(c) === w[0] ? ' aria-pressed="true"' : '') + '></button>'; }).join('') + '<button type="button" class="gx-reset" data-sw="" title="Original colour">↺</button></div>';
+    $('[data-ptog]', paintEl).addEventListener('click', function () { paintEl.classList.toggle('open'); this.setAttribute('aria-expanded', paintEl.classList.contains('open')); });
+    $$('[data-sw]', paintEl).forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.sw) paints[c.id] = b.dataset.sw; else delete paints[c.id]; store('ksan.garage.paint', paints); var car = $('[data-g-car]'); car.style.setProperty('--paint', paintOf(c) || '#c8c3b8'); car.classList.remove('sprayed'); void car.offsetWidth; car.classList.add('sprayed'); drawPaint(c); buildRail(); $$('.gcard', rail).forEach(function (x, i) { x.setAttribute('aria-current', i === idx ? 'true' : 'false'); }); }); });
   }
   function step(d) { var n = list().length; if (n < 2) return; idx = (idx + d + n) % n; render(d); }
   $('[data-g-prev]').addEventListener('click', function () { step(-1); });
@@ -318,6 +345,8 @@
     if (e.key === 'ArrowRight') step(1);
     else if (e.key === 'ArrowLeft') step(-1);
     else if (e.key === 'Enter' && e.target === document.body) openDetail();
+    else if ((e.key === 'p' || e.key === 'P') && paintEl && !paintEl.hidden) { paintEl.classList.toggle('open'); }
+    else if (/^[1-4]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) { var k = CATS[+e.key - 1]; if (byCat[k].length) setCat(k); }
   });
 
   window.addEventListener('hashchange', function () {

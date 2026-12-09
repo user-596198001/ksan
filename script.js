@@ -158,6 +158,27 @@
       e.preventDefault(); enter();
     });
     splash.querySelector('[data-enter]').focus({ preventScroll: true });
+
+    /* v3.3 detail: module list, live telemetry, heading rose, ticker */
+    var MODS = [['Desktop', 'home'], ['Journal', 'notes'], ['Projects', '3 builds'], ['Garage', 'showroom'], ['Academics', 'GPA · counters'], ['KSAN OS', '41 apps'], ['KLinux', 'GNOME-style'], ['Chess', 'Stockfish 18'], ['KSAN TV', 'video']];
+    var mods = splash.querySelector('[data-sp-mods]');
+    if (mods) MODS.forEach(function (m, i) { setTimeout(function () { if (entered) return; var li = document.createElement('li'); li.innerHTML = '<span>' + m[0] + '</span><i><em></em></i><small>' + m[1] + '</small>'; mods.appendChild(li); requestAnimationFrame(function () { li.classList.add('on'); }); }, still ? 0 : 300 + i * 140); });
+    var rose = splash.querySelector('[data-sp-rose]'), hdg = 0, tgt = 0;
+    if (rose) { var r = ''; for (var k = 0; k < 72; k++) { var a = k * 5, big = a % 30 === 0, rad = (a - 90) * Math.PI / 180, r1 = big ? 44 : 48; r += '<line x1="' + (60 + r1 * Math.cos(rad)).toFixed(1) + '" y1="' + (60 + r1 * Math.sin(rad)).toFixed(1) + '" x2="' + (60 + 52 * Math.cos(rad)).toFixed(1) + '" y2="' + (60 + 52 * Math.sin(rad)).toFixed(1) + '"' + (big ? ' class="b"' : '') + '/>'; if (a % 90 === 0) r += '<text x="' + (60 + 34 * Math.cos(rad)).toFixed(1) + '" y="' + (60 + 34 * Math.sin(rad) + 3.5).toFixed(1) + '">' + 'NESW'[a / 90] + '</text>'; } rose.innerHTML = r; }
+    splash.addEventListener('pointermove', function (e) { tgt = (Math.atan2(e.clientX - innerWidth / 2, innerHeight * .46 - e.clientY) * 180 / Math.PI + 360) % 360; });
+    var sid = Math.random().toString(16).slice(2, 8).toUpperCase(), t0 = Date.now(), batt = null;
+    if (navigator.getBattery) navigator.getBattery().then(function (b) { batt = b; }).catch(function () {});
+    var tel = splash.querySelector('[data-sp-tel]');
+    function telemetry() {
+      if (!tel || entered) return;
+      var d = new Date(), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').split('/').pop().replace(/_/g, ' ');
+      var rows = [['Local', d.toTimeString().slice(0, 8) + (tz ? ' · ' + tz : '')], ['Day', String(doy).padStart(3, '0') + ' / ' + d.getFullYear()], ['Heading', String(Math.round(hdg) % 360).padStart(3, '0') + '°'], ['Session', sid + ' · ' + Math.floor((Date.now() - t0) / 1000) + 's'], ['Display', innerWidth + '×' + innerHeight + ' @' + (window.devicePixelRatio || 1) + 'x'], ['Link', navigator.onLine ? 'online' : 'offline · cached'], ['Power', batt ? Math.round(batt.level * 100) + '%' + (batt.charging ? ' ⚡' : '') : 'mains']];
+      tel.innerHTML = rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('');
+    }
+    telemetry(); var telT = setInterval(function () { if (entered) return clearInterval(telT); telemetry(); }, 1000);
+    (function spin() { if (entered || !rose) return; hdg += ((tgt - hdg + 540) % 360 - 180) * .08; if (hdg < 0) hdg += 360; rose.style.transform = 'rotate(' + (-hdg) + 'deg)'; requestAnimationFrame(spin); })();
+    var tickEl = splash.querySelector('[data-sp-tick]');
+    if (tickEl) { var msg = 'KSAN OS 3.3 ✦ Academics: grades, GPA and counter labs ✦ Garage showroom ✦ KLinux desktop with a simulated security lab ✦ Chess with Stockfish 18 analysis and a coach ✦ KSAN TV ✦ ksh terminal ✦ works offline as an app ✦ '; tickEl.innerHTML = '<span>' + msg + msg + '</span>'; }
   }
 
   /* ---- top priority panel (fed by ksan-config.js) ---- */

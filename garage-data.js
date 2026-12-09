@@ -86,42 +86,21 @@ window.GARAGE = [
     specs: { "Engine": "2.0L turbo i4 (N20 to 2016 · B46/B48 2017+)", "Stock output": "180 hp · 200 lb-ft", "Planned output": "~250 hp · ~290 lb-ft (Stage 2)", "Gearbox": "8-speed auto or 6-speed manual", "Drive": "RWD or xDrive AWD" }
   },
 
-  /* ---------- DREAM COLLECTION (examples) ---------- */
+  /* ---------- DREAM COLLECTION ---------- */
   {
-    id: "m2wb", category: "dream", example: true,
-    year: "2023+", make: "BMW", model: "M2 Widebody", trim: "G87 · coupe · aftermarket widebody",
+    id: "m2", category: "dream",
+    year: "2023+", make: "BMW", model: "M2", trim: "G87 · coupe",
     body: "coupe", color: "#2f6fed",
     price: 95000, saved: 0, priority: "Long term", timeline: "5+ years",
-    about: "The G87 M2 is the smallest M car with the full M engine: the S58 twin-turbo straight-six from the M3 and M4 in a short, rear-drive coupe, with a six-speed manual still on the menu. The dream spec adds an aftermarket widebody kit for a wider track and room for much bigger wheels and tires.",
-    specs: { "Engine": "3.0L twin-turbo i6 (S58)", "Output": "453 hp (2023–24) · 473 hp (2025+)", "Gearbox": "6-speed manual or 8-speed M Steptronic", "Drive": "RWD", "Body": "Aftermarket widebody kit" }
+    about: "The G87 M2 is the smallest M car with the full M engine: the S58 twin-turbo straight-six from the M3 and M4 in a short, rear-drive coupe, with a six-speed manual still on the menu.",
+    specs: { "Engine": "3.0L twin-turbo i6 (S58)", "Output": "453 hp (2023–24) · 473 hp (2025+)", "Gearbox": "6-speed manual or 8-speed M Steptronic", "Drive": "RWD" }
   },
   {
-    id: "911wb", category: "dream", example: true,
-    year: "2020+", make: "Porsche", model: "911 Widebody", trim: "992 Carrera S · aftermarket widebody",
+    id: "911", category: "dream",
+    year: "2020+", make: "Porsche", model: "911 Carrera S", trim: "992 · coupe",
     body: "coupe", color: "#c9ccd1",
     price: 180000, saved: 0, priority: "Long term", timeline: "5+ years",
-    about: "The 992 is the eighth generation of the 911: rear-engined, twin-turbo flat-six, and every Carrera now shares the wide rear body that used to be reserved for all-wheel-drive models. The dream spec is a Carrera S with a fully flared aftermarket widebody kit, deep-dish wheels and a fixed rear wing.",
-    specs: { "Engine": "3.0L twin-turbo flat-6", "Output": "443 hp (992.1 Carrera S)", "Gearbox": "8-speed PDK or 7-speed manual", "Drive": "RWD (Carrera 4S: AWD)", "Body": "Aftermarket widebody kit" }
-  },
-  {
-    id: "m340i", category: "dream", example: true,
-    year: "2020–2022", make: "BMW", model: "M340i", trim: "G20 · sedan",
-    body: "sedan", color: "#5b5f66",
-    price: 45000, saved: 0, priority: "Long term", timeline: "3–5 years",
-    specs: { "Engine": "3.0L turbo i6 (B58)", "Output": "382 hp · 369 lb-ft", "Gearbox": "8-speed Steptronic Sport", "Drive": "RWD or xDrive AWD" }
-  },
-  {
-    id: "c63", category: "dream", example: true,
-    year: "2015–2021", make: "Mercedes-AMG", model: "C63 S", trim: "W205 · sedan",
-    body: "sedan", color: "#3b3d42",
-    price: 55000, saved: 0, priority: "Long term", timeline: "5+ years",
-    specs: { "Engine": "4.0L twin-turbo V8 (M177)", "Output": "503 hp · 516 lb-ft", "Gearbox": "AMG SPEEDSHIFT MCT 7-speed · 9-speed from 2019", "Drive": "RWD" }
-  },
-  {
-    id: "e63", category: "dream", example: true,
-    year: "2018–2023", make: "Mercedes-AMG", model: "E63 S", trim: "W213 · sedan",
-    body: "sedan", color: "#1d1f24",
-    price: 75000, saved: 0, priority: "Long term", timeline: "5+ years",
-    specs: { "Engine": "4.0L twin-turbo V8 (M177)", "Output": "603 hp · 627 lb-ft", "Gearbox": "AMG SPEEDSHIFT MCT 9-speed", "Drive": "4MATIC+ AWD" }
+    about: "The 992 is the eighth generation of the 911: rear-engined, twin-turbo flat-six, and every Carrera now shares the wide rear body that used to be reserved for all-wheel-drive models.",
+    specs: { "Engine": "3.0L twin-turbo flat-6", "Output": "443 hp (992.1 Carrera S)", "Gearbox": "8-speed PDK or 7-speed manual", "Drive": "RWD (Carrera 4S: AWD)" }
   }
 ];

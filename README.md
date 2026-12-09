@@ -57,3 +57,7 @@ See `HOW-TO-UPDATE.txt` for what each file does.
 A public repository means **every file is public**: anyone can read the
 journal, notes and code here on GitHub, sign-in or not. The `admin / 1234`
 screen is decoration, not protection. Keep anything private off this repo.
+
+
+## Third-party
+Chess analysis uses Stockfish.js 18 (lite, single-threaded), licensed under the GNU GPL v3; the licence text is in `engine/Copying.txt` and the source is at https://github.com/nmrugg/stockfish.js. The Ubuntu font family is loaded from Google Fonts under the Ubuntu Font Licence.
