@@ -534,3 +534,43 @@ a.card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
 .signin-row .btn.primary { margin-top: 0; }
 .demo-btn { font-size: 12.5px; color: var(--muted); }
 .demo-btn:hover { color: var(--text); }
+
+/* ---------- car sketches (car-sketch.js) ---------- */
+.sketch { width: 100%; height: auto; display: block; overflow: visible; }
+.sketch .body { fill: var(--paint, #c8c3b8); stroke: color-mix(in srgb, var(--text) 85%, transparent); stroke-width: 1.6; stroke-linejoin: round; }
+.sketch .shade { pointer-events: none; }
+.sketch .flare { fill: var(--paint, #c8c3b8); stroke: color-mix(in srgb, var(--text) 85%, transparent); stroke-width: 1.4; }
+.sketch .glass { stroke: color-mix(in srgb, var(--text) 85%, transparent); stroke-width: 1.4; stroke-linejoin: round; }
+.sketch .lines { fill: none; stroke: color-mix(in srgb, #000 45%, transparent); stroke-width: 1; stroke-linecap: round; }
+.sketch .gleam { fill: none; stroke: #fff; stroke-opacity: .35; stroke-width: 1.4; stroke-linecap: round; }
+.sketch .trim { fill: color-mix(in srgb, #000 55%, var(--paint, #888)); stroke: none; }
+.sketch path.trim[fill=none] { fill: none; stroke: color-mix(in srgb, #000 50%, transparent); stroke-width: 1.4; }
+.sketch .fuel { fill: none; stroke: color-mix(in srgb, #000 35%, transparent); stroke-width: 1; }
+.sketch .lamp-f { fill: #f4f1e8; stroke: color-mix(in srgb, var(--text) 70%, transparent); stroke-width: 1; }
+.sketch .drl { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(255,255,255,.8)); }
+.sketch .lamp-r { fill: #c8322b; stroke: color-mix(in srgb, #000 40%, transparent); stroke-width: 1; }
+.sketch .exhaust { fill: #2a2b2e; stroke: #8b8d92; stroke-width: 1; }
+.sketch .wing { fill: color-mix(in srgb, #000 60%, var(--paint, #888)); stroke: color-mix(in srgb, var(--text) 80%, transparent); stroke-width: 1.2; }
+.sketch .tire { fill: #17181b; stroke: #000; stroke-width: 1; }
+.sketch .rim { fill: #b9bcc2; stroke: #6b6e74; stroke-width: 1.2; }
+.sketch .spokes { fill: none; stroke: #4b4e55; stroke-width: 2.6; stroke-linecap: round; }
+.sketch circle.spokes { fill: #9a9da3; stroke-width: 1; }
+.sketch .hub { fill: #2a2b2e; }
+.sketch .caliper { fill: none; stroke: #d23b2f; stroke-width: 5; stroke-linecap: round; }
+.sketch .shadow { fill: #000; opacity: .22; filter: blur(4px); }
+.sketch .wheel { transform-box: fill-box; transform-origin: center; }
+/* blueprint: line drawing for cars not owned yet */
+.sketch.blueprint .body, .sketch.blueprint .flare { fill: color-mix(in srgb, var(--accent) 5%, transparent); stroke: color-mix(in srgb, var(--text) 70%, transparent); stroke-width: 1.4; stroke-dasharray: none; }
+.sketch.blueprint .glass { fill: color-mix(in srgb, var(--text) 6%, transparent); }
+.sketch.blueprint .lines, .sketch.blueprint .fuel { stroke: color-mix(in srgb, var(--text) 35%, transparent); }
+.sketch.blueprint .trim, .sketch.blueprint .wing, .sketch.blueprint .exhaust { fill: none; stroke: color-mix(in srgb, var(--text) 55%, transparent); stroke-width: 1; }
+.sketch.blueprint .lamp-f, .sketch.blueprint .lamp-r { fill: none; stroke: color-mix(in srgb, var(--text) 60%, transparent); }
+.sketch.blueprint .drl { display: none; }
+.sketch.blueprint .tire { fill: none; stroke: color-mix(in srgb, var(--text) 70%, transparent); stroke-width: 1.4; }
+.sketch.blueprint .rim { fill: none; stroke: color-mix(in srgb, var(--text) 50%, transparent); }
+.sketch.blueprint .spokes, .sketch.blueprint .caliper { stroke: color-mix(in srgb, var(--text) 40%, transparent); stroke-width: 1.2; }
+.sketch.blueprint circle.spokes { fill: none; }
+.sketch.blueprint .hub { fill: color-mix(in srgb, var(--text) 40%, transparent); }
+.sketch.blueprint .shadow { opacity: .08; }
+.sketch .dims path { fill: none; stroke: var(--accent); stroke-width: 1; opacity: .7; }
+.sketch .dims text { font: 9px var(--mono); fill: var(--accent); text-anchor: middle; letter-spacing: .12em; text-transform: uppercase; }

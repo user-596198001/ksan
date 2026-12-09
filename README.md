@@ -33,6 +33,13 @@ and JavaScript, no build step. Works on GitHub Pages, Neocities or any static ho
 
 3. When the DNS check passes (can take up to a day), tick **Enforce HTTPS**.
 
+## KSAN OS 3 at a glance
+
+Sign in, then open **OS**. Press **Alt Space** for Start, **Ctrl K** to search
+everything, **Ctrl Alt Q** for quick settings. Your own records (tasks,
+expenses, services, projects, files) stay in your browser; back them up from
+**Settings → Privacy & data**. See `ARCHITECTURE.md` for how it works.
+
 ## What to edit
 
 - `ksan-config.js`: your top priority (shows on both desktops)

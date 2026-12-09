@@ -24,7 +24,15 @@ FILES
   .nojekyll, README.md    GitHub Pages setup (README has step-by-step instructions)
   style.css               shared styles; colours at the top (:root)
   garage.css / garage.js  garage only
-  os.css / os.js          OS only
+  os.css / os.js          OS only (os.js is generated: see ARCHITECTURE.md)
+  os3.css                 KSAN OS 3 design layer (new apps, Start, quick settings)
+  sw.js, manifest.webmanifest, icon-*.png   installable app + offline cache
+  ARCHITECTURE.md         how KSAN OS 3 is put together
+  car-sketch.js           draws each car (tweak a car's shape in PRESET at the top)
+  chess.html, chess.js    chess (public page + engine); games.js / games.css arcade
+  src/                    readable sources for os.js, terminal.js, chess.js, games.js;
+                          the files in the main folder are minified copies
+  TESTING.md              what was tested for this release
   script.js               sign-in, theme, clock, window buttons (all pages)
   favicon.svg, robots.txt
 
@@ -58,6 +66,18 @@ INSTALL AS AN APP  (manifest.webmanifest, sw.js, icon-*.png)
   After you edit a file on GitHub, the app shows the new version on the
   second open (it loads from its offline copy first, then updates).
   Data typed into the app stays in the app, separate from the browser.
+
+YOUR DATA IN KSAN OS 3
+  Everything you type into the OS (tasks, reminders, expenses, vehicle
+  services, project boards, files, journal, contacts, habits) is saved in
+  this browser on this device. It is NOT uploaded to GitHub.
+  - Backups: KSAN takes a snapshot every day, before upgrades and before
+    imports/restores (last 12 kept). Settings → Privacy & data lets you
+    back up now, restore a snapshot, export everything (optionally with
+    imported files) and import that file on another device or browser.
+  - Moving to a new computer: Export with files → copy the .json → open
+    KSAN there → Settings → Privacy & data → Import a backup.
+  - Clearing your browser's site data deletes all of this, so export first.
 
 DEMO PAGE  (demo.html)
   Open to anyone, no sign-in. All text is in demo.html; the sample data

@@ -97,7 +97,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /* ---------------------------------------------------------- hero mini terminal */
   var mterm = $('[data-mterm]');
   var SCRIPT = [
-    ['$ ', 'neofetch'], ['', '<em>operator@tty1</em>\nos     KSAN OS 2.2\nshell  ksh · 180+ commands\nwm     4 workspaces\n'],
+    ['$ ', 'neofetch'], ['', '<em>operator@tty1</em>\nos     KSAN OS 3.1\nshell  ksh · 180+ commands\nwm     4 workspaces\n'],
     ['$ ', 'metar CYYC'], ['', 'wind 270° 15G25 kt · vis 15 SM\ntemp −5 °C · QNH 1013 hPa  <b>VFR</b>\n'],
     ['$ ', 'garage status'], ['', '<b>●</b> daily driver   operational\n<em>▲</em> project car    alternator\n'],
     ['$ ', 'open radar'], ['', '<b>opening radar.dash</b>\n']
@@ -204,11 +204,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   function on(ev, fn) { (subs[ev] = subs[ev] || []).push(fn); }
   function emit(ev) { (subs[ev] || []).forEach(function (fn) { try { fn(); } catch (e) {} }); }
 
-  var APP_LIST = [['command', 'Command Center'], ['planner', 'Planner'], ['projects', 'Projects Hub'], ['library', 'Knowledge Library'], ['analytics', 'Analytics'], ['aviation', 'Aviation Center'], ['terminal', 'Terminal'], ['gallery', 'Media Gallery'], ['goals', 'Goals'], ['settings', 'Settings'], ['files', 'Files'], ['notes', 'Quick Notes'], ['music', 'Music'], ['radar', 'Radar'], ['bench', 'Bench'], ['focus', 'Focus'], ['sketch', 'Sketch'], ['garage', 'Garage'], ['about', 'About'], ['resume', 'Resume'], ['readme', 'Readme']];
+  var APP_LIST = [['command', 'Dashboard'], ['files', 'Files'], ['tasks', 'Tasks & Reminders'], ['planner', 'Calendar'], ['projects', 'Projects'], ['finance', 'Finance'], ['garage', 'Garage'], ['notes', 'Quick Notes'], ['journal', 'Journal'], ['habits', 'Habit Tracker'], ['contacts', 'Contacts'], ['editor', 'Text Editor'], ['viewer', 'Document Viewer'], ['photos', 'Photos'], ['archive', 'Archive Manager'], ['calculator', 'Calculator'], ['clock', 'Clock'], ['terminal', 'Terminal'], ['sysmon', 'System Monitor'], ['activity', 'Activity Centre'], ['settings', 'Settings'], ['aviation', 'Aviation Centre'], ['study', 'Aviation Study Centre'], ['bench', 'Electronics Lab'], ['radar', 'ESP32 Radar'], ['library', 'Technical Library'], ['focus', 'Focus'], ['sketch', 'Sketch'], ['music', 'Music'], ['gallery', 'Media Gallery'], ['analytics', 'Analytics'], ['goals', 'Goals'], ['about', 'About'], ['resume', 'Resume'], ['readme', 'Readme']];
   var APPS = {}; APP_LIST.forEach(function (a) { APPS[a[0]] = { title: a[1] }; });
   APPS.ebank = { title: 'eBank', hidden: true };
-  var appCount = APP_LIST.length + 1;
-  var ct = $('[data-count-to]'); if (ct) ct.dataset.countTo = appCount;
+  var appCount = APP_LIST.length;
+  var ct = $('[data-count-to]'); if (ct) ct.dataset.countTo = appCount + 2;
 
   var ph = function (names, done) { return names.map(function (n, i) { return [n, i < done ? 'done' : i === done ? 'active' : 'todo']; }); };
   var D = Object.assign({}, window.KSAN_DATA || {}, {
@@ -314,4 +314,44 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       })();
     });
   });
+})();
+
+/* ---------- 3.1: garage sketches + a replayed classic game ---------- */
+(function () {
+  var host = document.querySelector('[data-sketches]'), dots = document.querySelector('[data-skdots]');
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (host && window.KSANCarSketch) {
+    var CARS = [
+      { id: 'c63', body: 'sedan', color: '#3b3d42', label: 'Performance sedan · owned' },
+      { id: 'm2wb', body: 'coupe', color: '#2f6fed', label: 'Widebody coupe · wishlist' },
+      { id: 'camry', body: 'sedan', color: '#c8c3b8', label: 'Daily driver · owned' },
+      { id: 'c300', body: 'sedan', color: '#d9dadc', category: 'target', label: 'Next car · blueprint until bought' },
+      { id: '911wb', body: 'coupe', color: '#c9ccd1', label: 'Rear-engine widebody · wishlist' },
+    ];
+    host.innerHTML = CARS.map(function (c, i) { return '<figure class="sk" style="--paint:' + c.color + '">' + window.KSANCarSketch(c, { blueprint: c.category === 'target' }) + '<figcaption>' + c.label + '</figcaption></figure>'; }).join('');
+    dots.innerHTML = CARS.map(function (c, i) { return '<button type="button" aria-label="Show ' + c.label + '"></button>'; }).join('');
+    var figs = host.querySelectorAll('.sk'), bs = dots.querySelectorAll('button'), cur = -1, timer;
+    function show(i) { if (cur >= 0) { figs[cur].classList.remove('on'); figs[cur].classList.add('out'); var p = figs[cur]; setTimeout(function () { p.classList.remove('out'); }, 900); } cur = i; figs[i].classList.add('on'); bs.forEach(function (b, j) { b.setAttribute('aria-current', j === i); }); }
+    bs.forEach(function (b, i) { b.addEventListener('click', function () { clearInterval(timer); show(i); }); });
+    show(0); if (!still) timer = setInterval(function () { show((cur + 1) % CARS.length); }, 3600);
+  }
+  var mb = document.querySelector('[data-miniboard]'), E = window.KSANChessEngine;
+  if (mb && E) {
+    /* the 1858 "Opera Game": a famous, public-domain miniature */
+    var GAME = 'e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8'.split(' ');
+    var G = ['', '♟', '♞', '♝', '♜', '♛', '♚'], st, k = 0, last = null;
+    function draw() {
+      var h = '';
+      for (var r = 7; r >= 0; r--) for (var f = 0; f < 8; f++) { var s = r * 16 + f, p = st.b[s]; h += '<i class="' + ((r + f) % 2 ? 'l' : 'd') + (last && (s === last[0] || s === last[1]) ? ' hl' : '') + '">' + (p ? '<span class="' + (p & 8 ? 'b' : 'w') + '">' + G[p & 7] + '︎</span>' : '') + '</i>'; }
+      mb.innerHTML = h;
+    }
+    function reset() { st = E.fromFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'); k = 0; last = null; draw(); }
+    reset();
+    if (!still) setInterval(function () {
+      if (!mb.getBoundingClientRect().width) return;
+      if (k >= GAME.length) { if (k++ > GAME.length + 3) reset(); return; }
+      var m = E.legal(st).filter(function (x) { return E.uci(x) === GAME[k]; })[0]; if (!m) { reset(); return; }
+      E.make(st, m); last = [m.from, m.to]; k++; draw();
+    }, 1100);
+  }
 })();

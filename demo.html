@@ -20,20 +20,15 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-
-  <!-- ============ local nav ============ -->
   <header class="lnav" data-lnav>
     <div class="lnav-in">
       <a class="lnav-brand" href="#top"><span class="mark" aria-hidden="true"></span>KSAN OS</a>
-      <nav aria-label="Sections">
-        <a href="#overview">Overview</a><a href="#features">Features</a><a href="#terminal">Terminal</a><a href="#privacy">Privacy</a><a href="#specs">Tech specs</a>
-      </nav>
+      <nav aria-label="Sections"><a href="#garage">Garage</a><a href="#terminal">Terminal</a><a href="#play">Play</a></nav>
       <div class="lnav-cta"><a class="lnav-link" href="index.html">Sign in</a><a class="pill" href="#terminal">Try it</a></div>
     </div>
   </header>
 
   <main id="main">
-    <!-- ============ hero ============ -->
     <section class="hero" id="top">
       <div class="hero-glow" aria-hidden="true"></div>
       <p class="eyebrow reveal">Introducing</p>
@@ -41,7 +36,7 @@
       <p class="hero-sub reveal">An entire operating system.<br>In a single browser tab.</p>
       <div class="hero-cta reveal">
         <a class="pill big" href="#terminal">Try the terminal</a>
-        <a class="textlink" href="#overview">Take the tour <span aria-hidden="true">›</span></a>
+        <a class="textlink" href="#garage">Take the tour <span aria-hidden="true">›</span></a>
       </div>
 
       <!-- live mini OS inside a display -->
@@ -63,139 +58,55 @@
       </div>
     </section>
 
-    <!-- ============ numbers ============ -->
-    <section class="numbers" id="overview" aria-label="At a glance">
-      <div class="num reveal"><b><span data-count-to="22">0</span></b><span>apps, built in</span></div>
-      <div class="num reveal"><b><span data-cmd-count>180</span>+</b><span>terminal commands</span></div>
-      <div class="num reveal"><b>4</b><span>workspaces</span></div>
-      <div class="num reveal"><b>0</b><span>things to install</span></div>
-      <div class="num reveal"><b>0</b><span>servers required</span></div>
+    <section class="numbers" aria-label="At a glance">
+      <div class="num reveal"><b><span data-count-to="37">0</span></b><span>apps</span></div>
+      <div class="num reveal"><b><span data-cmd-count>180</span>+</b><span>commands</span></div>
+      <div class="num reveal"><b>1</b><span>file system</span></div>
+      <div class="num reveal"><b>0</b><span>installs</span></div>
+      <div class="num reveal"><b>0</b><span>servers</span></div>
     </section>
 
-    <!-- ============ statement (scroll-lit) ============ -->
-    <section class="statement" aria-label="Statement">
-      <p class="lit" data-lit>Windows that snap into place. Workspaces that keep the clutter away. A terminal that actually gets things done. Tools for the hangar, the garage and the bank account. All of it in a browser tab, and none of it leaving your device.</p>
+    <section class="beat" id="garage">
+      <div class="beat-copy reveal"><p class="eyebrow">Garage</p><h2>Every car,<br>drawn to spec.</h2><p>Maintenance, mods, parts and costs for the cars you own. Blueprints for the ones you don't own yet.</p></div>
+      <div class="beat-vis reveal"><div class="sk-stage" data-sketches aria-label="Vehicle sketches" role="img"></div><div class="sk-dots" data-skdots></div></div>
     </section>
 
-    <!-- ============ bento ============ -->
-    <section class="bento-sec" id="features">
-      <header class="sec-head reveal"><p class="eyebrow">Features</p><h2>Everything, built in.</h2><p>Twenty-two apps share one window manager, one notification centre and one command palette. Here's a look around.</p></header>
-      <div class="bento">
-        <article class="tile t-ws reveal"><div class="vis ws-vis" aria-hidden="true"><div class="ws-track"><i><b></b><b></b></i><i><b></b></i><i><b></b><b></b><b></b></i><i><b></b></i></div><div class="ws-dots"><span></span><span></span><span></span><span></span></div></div><h3>Four workspaces.</h3><p>Spread work across four desktops and slide between them with Ctrl Alt and the arrow keys.</p></article>
-        <article class="tile t-snap reveal"><div class="vis snap-vis" aria-hidden="true"><i class="w1"></i><i class="w2"></i><i class="ghost"></i></div><h3>Snap and tile.</h3><p>Drag a window to the edge and it snaps to half the screen. Press F3 to see every window at once.</p></article>
-        <article class="tile t-pal reveal dark"><div class="vis pal-vis" aria-hidden="true"><div class="pal-box"><span class="pal-q"><b data-palq></b><i></i></span><ul data-pall><li></li><li></li><li></li></ul></div></div><h3>Find anything. Instantly.</h3><p>Press Ctrl K to search apps, pages, projects, vehicles and notes from one box.</p></article>
-        <article class="tile t-radar reveal dark"><div class="vis"><canvas class="radar-c" data-radar-tile aria-label="Live radar preview"></canvas></div><h3>Live instruments.</h3><p>A real radar scope, ready for live readings from an ESP32 over a WebSocket.</p></article>
-        <article class="tile t-theme reveal"><div class="vis theme-vis"><div class="sw" role="radiogroup" aria-label="Try an accent colour">
-          <button type="button" role="radio" aria-checked="true" data-acc="#ff4f00" style="--c:#ff4f00" aria-label="Safety orange"></button><button type="button" role="radio" aria-checked="false" data-acc="#2f6fed" style="--c:#2f6fed" aria-label="Signal blue"></button><button type="button" role="radio" aria-checked="false" data-acc="#1f9d55" style="--c:#1f9d55" aria-label="Go green"></button><button type="button" role="radio" aria-checked="false" data-acc="#e0a100" style="--c:#e0a100" aria-label="Amber"></button><button type="button" role="radio" aria-checked="false" data-acc="#7a5cf0" style="--c:#7a5cf0" aria-label="Violet"></button>
-          </div><p class="try">Tap a colour. This page changes with it.</p></div><h3>Make it yours.</h3><p>Five accents, six wallpapers, light and dark, and widgets you can rearrange.</p></article>
-        <article class="tile t-widget reveal"><div class="vis wid-vis" aria-hidden="true"><svg viewBox="0 0 100 100" class="dial"><circle cx="50" cy="50" r="46"/><line data-hh x1="50" y1="50" x2="50" y2="28"/><line data-mh x1="50" y1="50" x2="50" y2="16"/><line data-sh class="s" x1="50" y1="56" x2="50" y2="12"/><circle cx="50" cy="50" r="2.4" class="hub"/></svg><div class="cd"><span><b data-cdd>00</b>d</span><span><b data-cdh>00</b>h</span><span><b data-cdm>00</b>m</span></div></div><h3>Widgets with a pulse.</h3><p>Clock, weather, tasks, countdowns, system status and now-playing, all live.</p></article>
-        <article class="tile t-notif reveal"><div class="vis notif-vis" aria-hidden="true"><div class="toast"><i>★</i><div><b>Achievement unlocked</b><span>Cleared for takeoff</span></div></div><div class="toast"><i>⏱</i><div><b>Focus complete</b><span>Take a break.</span></div></div><div class="toast"><i>✓</i><div><b>Task done</b><span>Order the alternator</span></div></div></div><h3>Notifications that know their place.</h3><p>Toasts, a notification centre, reminders and fourteen achievements to unlock.</p></article>
-        <article class="tile t-av reveal dark"><div class="vis av-vis" aria-hidden="true"><code class="raw">CYYC 062300Z 27015G25KT 15SM FEW040 M05/M12 A2992</code><dl data-metar><dt>wind</dt><dd>270° at 15 kt, gusting 25</dd><dt>visibility</dt><dd>15 statute miles</dd><dt>cloud</dt><dd>few at 4,000 ft</dd><dt>temp / dew</dt><dd>−5 °C / −12 °C</dd><dt>altimeter</dt><dd>29.92 inHg · 1013 hPa</dd></dl></div><h3>Speaks aviation.</h3><p>METAR decoding, wind triangles, density altitude, ISA, phonetics and ATA chapters.</p></article>
-        <article class="tile t-lock reveal dark"><div class="vis lock-vis" aria-hidden="true"><b data-locktime>--:--</b><span data-lockdate></span><i>Unlock ↵</i></div><h3>Lock, boot and launch.</h3><p>A lock screen, a boot sequence, a launcher and a shortcut sheet one key away.</p></article>
-      </div>
-    </section>
-
-    <!-- ============ terminal ============ -->
     <section class="term-sec" id="terminal">
-      <header class="sec-head light reveal"><p class="eyebrow">Terminal</p><h2>Power you can type.</h2><p>A real shell with pipes, redirects, variables, aliases, scripts, tabs and an editor, plus <b data-cmd-count>180</b>+ commands across eleven categories. This one is live. Go ahead.</p></header>
+      <header class="sec-head light reveal"><p class="eyebrow">Terminal</p><h2>Power you can type.</h2><p>Pipes, scripts, tabs and <b data-cmd-count>180</b>+ commands. This one is live.</p></header>
       <div class="term-frame reveal">
         <div class="tf-bar"><span class="dots"><i></i><i></i><i></i></span><b>ksh — demo</b><span class="tf-note">sandbox · sample data</span></div>
         <div class="tf-body" data-sandbox></div>
       </div>
       <div class="chips reveal" role="group" aria-label="Try a command">
         <button type="button" data-try="neofetch">neofetch</button>
-        <button type="button" data-try='metar CYYC 062300Z 27015G25KT 15SM FEW040 BKN120 M05/M12 A2992'>metar</button>
-        <button type="button" data-try="wca 110 270 320 20">wind triangle</button>
         <button type="button" data-try='truth "S & !N"'>truth table</button>
         <button type="button" data-try="ohm V=12 R=470">ohm's law</button>
-        <button type="button" data-try="resistor 4.7k">resistor code</button>
         <button type="button" data-try="garage">garage</button>
-        <button type="button" data-try="ls ~ | grep -v txt">pipes</button>
         <button type="button" data-try="banner KSAN">banner</button>
         <button type="button" data-try="life 120">game of life</button>
-        <button type="button" data-try="passgen 24">passgen</button>
         <button type="button" data-try="help">all commands</button>
       </div>
-      <ul class="cats reveal" aria-label="Command categories"><li>shell</li><li>system</li><li>files</li><li>text</li><li>productivity</li><li>data</li><li>engineering</li><li>aviation</li><li>security</li><li>network</li><li>fun</li></ul>
     </section>
 
-    <!-- ============ made for the hangar ============ -->
-    <section class="hangar">
-      <header class="sec-head reveal"><p class="eyebrow">Engineering</p><h2>Made for the bench<br>and the hangar.</h2></header>
-      <div class="trio">
-        <article class="card reveal"><div class="vis e6b" aria-hidden="true"><svg viewBox="0 0 200 140"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs><path class="v1" d="M30 110 L170 110" marker-end="url(#ah)"/><path class="v2" d="M170 110 L150 40" marker-end="url(#ah)"/><path class="v3" d="M30 110 L150 40" marker-end="url(#ah)"/><text x="88" y="128">course</text><text x="166" y="72">wind</text><text x="62" y="66">heading</text></svg></div><h3>Wind triangles, solved.</h3><p>Heading, correction angle and groundspeed in one line: <code>wca 110 270 320 20</code>.</p></article>
-        <article class="card reveal"><div class="vis truth" aria-hidden="true"><table><tr><th>S</th><th>N</th><th>S·<span class="ov">N</span></th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr class="hot"><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table></div><h3>Logic, the way it's taught.</h3><p>Truth tables for any expression, with NOT drawn as an overbar.</p></article>
-        <article class="card reveal"><div class="vis res" aria-hidden="true"><svg viewBox="0 0 240 70"><path d="M0 35h40M200 35h40" stroke="currentColor" stroke-width="3"/><rect x="40" y="12" width="160" height="46" rx="22" fill="#e8d6b5" stroke="#b99d6e"/><rect x="66" y="12" width="12" height="46" fill="#f2cf1d"/><rect x="90" y="12" width="12" height="46" fill="#7a5cf0"/><rect x="114" y="12" width="12" height="46" fill="#d23b2f"/><rect x="166" y="12" width="12" height="46" fill="#c9a43a"/></svg><b>4.7 kΩ ±5%</b></div><h3>A bench in your pocket.</h3><p>Colour codes both ways, Ohm's law, dividers, RC, reactance, AWG, servo and PWM timing.</p></article>
-      </div>
+    <section class="beat flip" id="play">
+      <div class="beat-copy reveal"><p class="eyebrow">Play</p><h2>Your move.</h2><p>Chess against a bot that thinks in the background, or against a friend on the same screen, by link, or live. Plus five arcade games.</p><div class="hero-cta left"><a class="pill big" href="chess.html">Play chess</a><span class="textlink muted">No sign-in needed</span></div></div>
+      <div class="beat-vis reveal"><div class="mini-board" data-miniboard aria-label="Chess position" role="img"></div></div>
     </section>
 
-    <!-- ============ garage ============ -->
-    <section class="garage-sec dark-sec">
-      <header class="sec-head light reveal"><p class="eyebrow">Garage</p><h2>Every vehicle.<br>Every status.</h2><p>Operational, out of service, saving up, or someday. A showroom that knows the difference.</p></header>
-      <div class="cars" data-cars>
-        <article class="car-card ok reveal"><svg viewBox="0 0 600 220" aria-hidden="true"><path d="M40 160 L40 135 Q42 120 70 115 L180 105 Q215 70 260 62 L360 60 Q400 62 440 100 L520 108 Q556 112 560 135 L560 160 Q560 168 550 168 L500 168 A40 40 0 0 0 420 168 L180 168 A40 40 0 0 0 100 168 L50 168 Q40 168 40 160 Z"/><circle cx="140" cy="168" r="34"/><circle cx="460" cy="168" r="34"/></svg><span class="st">● Operational</span><b>Daily driver</b><p>In service, nothing open.</p></article>
-        <article class="car-card down reveal"><svg viewBox="0 0 600 220" aria-hidden="true"><path d="M40 160 L40 135 Q42 120 70 115 L180 105 Q215 70 260 62 L360 60 Q400 62 440 100 L520 108 Q556 112 560 135 L560 160 Q560 168 550 168 L500 168 A40 40 0 0 0 420 168 L180 168 A40 40 0 0 0 100 168 L50 168 Q40 168 40 160 Z"/><circle cx="140" cy="168" r="34"/><circle cx="460" cy="168" r="34"/></svg><span class="st">▲ Out of service</span><b>Weekend project</b><p>At the shop · alternator</p></article>
-        <article class="car-card lock reveal"><svg viewBox="0 0 600 220" aria-hidden="true"><path d="M40 160 L40 135 Q42 120 70 115 L180 105 Q215 70 260 62 L360 60 Q400 62 440 100 L520 108 Q556 112 560 135 L560 160 Q560 168 550 168 L500 168 A40 40 0 0 0 420 168 L180 168 A40 40 0 0 0 100 168 L50 168 Q40 168 40 160 Z"/><circle cx="140" cy="168" r="34"/><circle cx="460" cy="168" r="34"/></svg><span class="st">🔒 Locked · 42%</span><b>Next car</b><p><span class="bar"><i style="width:42%"></i></span></p></article>
-        <article class="car-card dream reveal"><svg viewBox="0 0 600 220" aria-hidden="true"><path d="M40 160 L40 135 Q42 120 70 115 L180 105 Q215 70 260 62 L360 60 Q400 62 440 100 L520 108 Q556 112 560 135 L560 160 Q560 168 550 168 L500 168 A40 40 0 0 0 420 168 L180 168 A40 40 0 0 0 100 168 L50 168 Q40 168 40 160 Z"/><circle cx="140" cy="168" r="34"/><circle cx="460" cy="168" r="34"/></svg><span class="st">★ Dream collection</span><b>Someday</b><p>Long-term goal</p></article>
-      </div>
-    </section>
-
-    <!-- ============ eBank ============ -->
-    <section class="bank-sec">
-      <div class="bank-copy reveal"><p class="eyebrow">eBank</p><h2>Your money.<br>Off the menu.</h2><p>Accounts, card balances, credit use, a monthly budget and a calendar of paydays. It never appears in the dock or the search. It opens one way: by typing <code>ebank</code>.</p></div>
-      <div class="bank-vis reveal" data-tilt aria-hidden="true">
-        <div class="bcard c1"><span class="chip"></span><em>Chequing</em><b>CA$2,418.60</b><span class="nm">Everyday · •••• 1024</span></div>
-        <div class="bcard c2"><span class="chip"></span><em>Credit</em><b>CA$312.40</b><span class="nm">Travel · •••• 7781</span></div>
-        <div class="bcard c3"><span class="chip"></span><em>Savings</em><b>CA$6,050.00</b><span class="nm">Car fund · •••• 5530</span></div>
-        <div class="bcal"><b>Paydays</b><div class="g"><i></i><i></i><i></i><i class="pd">+</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pd">+</i><i></i><i></i><i></i></div></div>
-      </div>
-    </section>
-
-    <!-- ============ privacy ============ -->
-    <section class="privacy" id="privacy">
-      <header class="sec-head reveal"><p class="eyebrow">Privacy</p><h2>Private by design.</h2></header>
-      <div class="pgrid">
-        <div class="p reveal"><span class="pi">◎</span><h3>Runs on your device</h3><p>Every app, every command, every calculation runs right in your browser.</p></div>
-        <div class="p reveal"><span class="pi">⌀</span><h3>No accounts. No trackers.</h3><p>No sign-up, no analytics, no ad scripts. The only outside call is optional weather.</p></div>
-        <div class="p reveal"><span class="pi">⇩</span><h3>Your data, exportable</h3><p>Tasks, notes, settings and budgets stay local, and export as one file when you want them.</p></div>
-        <div class="p reveal"><span class="pi">!</span><h3>Honest about the lock</h3><p>The sign-in is a front door, not a vault. For real protection, put it behind proper access control.</p></div>
-      </div>
-    </section>
-
-    <!-- ============ specs ============ -->
-    <section class="specs" id="specs">
-      <header class="sec-head reveal"><p class="eyebrow">Tech specs</p><h2>Under the hood.</h2></header>
-      <dl class="spec-grid reveal">
-        <dt>Engine</dt><dd>HTML, CSS and plain JavaScript. No frameworks, no build step, no dependencies.</dd>
-        <dt>Footprint</dt><dd>About <span data-size>0.6</span> MB for the entire system, uncompressed.</dd>
-        <dt>Window manager</dt><dd>Drag, resize, snap to halves, maximize, minimize, four workspaces, overview (F3), window switcher (Alt `), title-bar menus, remembered positions.</dd>
-        <dt>Terminal</dt><dd><span data-cmd-count>180</span>+ commands · pipes · redirects · && || ; · variables · aliases · history and reverse search · tab completion · scripts · tabs · built-in editor · virtual file system.</dd>
-        <dt>Apps</dt><dd>Command Center · Planner · Projects Hub · Knowledge Library · Analytics · Aviation Center · Terminal · Media Gallery · Goals · Settings · Files · Quick Notes · Music · Radar · Bench · Focus · Sketch · Garage · eBank · About · Resume · Readme</dd>
-        <dt>Widgets</dt><dd>Clock · Weather · Tasks · Countdown · System status · Maxims · Now playing · Recently used · Quick note · Priority</dd>
-        <dt>Storage</dt><dd>Your browser's local storage, kept on the device. Export and reset in Settings.</dd>
-        <dt>Hosting</dt><dd>Any static host: GitHub Pages, Neocities, or straight from a folder on your computer.</dd>
-        <dt>Accessibility</dt><dd>Full keyboard control, screen-reader labels, reduced-motion support, light and dark themes.</dd>
-        <dt>Browsers</dt><dd>Current versions of Chrome, Edge, Firefox and Safari, on desktop and mobile.</dd>
-      </dl>
-    </section>
-
-    <!-- ============ final CTA ============ -->
     <section class="final">
       <div class="final-glow" aria-hidden="true"></div>
-      <h2 class="reveal">See it for yourself.</h2>
-      <p class="reveal">Sign in to the full system, or keep exploring the live terminal above.</p>
-      <div class="hero-cta reveal"><a class="pill big" href="index.html">Sign in to KSAN OS</a><a class="textlink" href="#terminal">Run another command <span aria-hidden="true">›</span></a></div>
+      <h2 class="reveal">Private by design.</h2>
+      <p class="reveal">Everything runs and stays in your browser. No accounts. No trackers.</p>
+      <div class="hero-cta reveal"><a class="pill big" href="index.html">Sign in to KSAN OS</a></div>
     </section>
   </main>
 
-  <footer class="foot">
-    <p>KSAN OS is an independent personal project. Everything on this page uses sample data.</p>
-    <p><a href="index.html">Sign in</a> · <a href="#top">Back to top</a></p>
-  </footer>
+  <footer class="foot"><p>KSAN OS is an independent personal project. This page uses sample data.</p></footer>
   <div class="dtoast" data-dtoast role="status" aria-live="polite"></div>
 
-  <script src="os-data.js"></script>
   <script src="radar.js"></script>
+  <script src="car-sketch.js"></script>
+  <script src="chess.js"></script>
   <script src="terminal.js"></script>
   <script src="demo.js"></script>
 </body>

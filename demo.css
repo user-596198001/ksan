@@ -294,3 +294,67 @@ code { font: .9em var(--mono); padding: 1px 6px; border-radius: 5px; background:
 @media (min-width: 1000px) { .car-card { flex: 1 1 0; width: auto; max-width: 300px; min-width: 230px; } .cars { padding-left: 22px; padding-right: 22px; max-width: 1124px; margin: 0 auto; } }
 
 .install-btn { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+
+/* ---------- car sketches (car-sketch.js) ---------- */
+.sketch { width: 100%; height: auto; display: block; overflow: visible; }
+.sketch .body { fill: var(--paint, #c8c3b8); stroke: color-mix(in srgb, var(--text) 85%, transparent); stroke-width: 1.6; stroke-linejoin: round; }
+.sketch .shade { pointer-events: none; }
+.sketch .flare { fill: var(--paint, #c8c3b8); stroke: color-mix(in srgb, var(--text) 85%, transparent); stroke-width: 1.4; }
+.sketch .glass { stroke: color-mix(in srgb, var(--text) 85%, transparent); stroke-width: 1.4; stroke-linejoin: round; }
+.sketch .lines { fill: none; stroke: color-mix(in srgb, #000 45%, transparent); stroke-width: 1; stroke-linecap: round; }
+.sketch .gleam { fill: none; stroke: #fff; stroke-opacity: .35; stroke-width: 1.4; stroke-linecap: round; }
+.sketch .trim { fill: color-mix(in srgb, #000 55%, var(--paint, #888)); stroke: none; }
+.sketch path.trim[fill=none] { fill: none; stroke: color-mix(in srgb, #000 50%, transparent); stroke-width: 1.4; }
+.sketch .fuel { fill: none; stroke: color-mix(in srgb, #000 35%, transparent); stroke-width: 1; }
+.sketch .lamp-f { fill: #f4f1e8; stroke: color-mix(in srgb, var(--text) 70%, transparent); stroke-width: 1; }
+.sketch .drl { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(255,255,255,.8)); }
+.sketch .lamp-r { fill: #c8322b; stroke: color-mix(in srgb, #000 40%, transparent); stroke-width: 1; }
+.sketch .exhaust { fill: #2a2b2e; stroke: #8b8d92; stroke-width: 1; }
+.sketch .wing { fill: color-mix(in srgb, #000 60%, var(--paint, #888)); stroke: color-mix(in srgb, var(--text) 80%, transparent); stroke-width: 1.2; }
+.sketch .tire { fill: #17181b; stroke: #000; stroke-width: 1; }
+.sketch .rim { fill: #b9bcc2; stroke: #6b6e74; stroke-width: 1.2; }
+.sketch .spokes { fill: none; stroke: #4b4e55; stroke-width: 2.6; stroke-linecap: round; }
+.sketch circle.spokes { fill: #9a9da3; stroke-width: 1; }
+.sketch .hub { fill: #2a2b2e; }
+.sketch .caliper { fill: none; stroke: #d23b2f; stroke-width: 5; stroke-linecap: round; }
+.sketch .shadow { fill: #000; opacity: .22; filter: blur(4px); }
+.sketch .wheel { transform-box: fill-box; transform-origin: center; }
+/* blueprint: line drawing for cars not owned yet */
+.sketch.blueprint .body, .sketch.blueprint .flare { fill: color-mix(in srgb, var(--accent) 5%, transparent); stroke: color-mix(in srgb, var(--text) 70%, transparent); stroke-width: 1.4; stroke-dasharray: none; }
+.sketch.blueprint .glass { fill: color-mix(in srgb, var(--text) 6%, transparent); }
+.sketch.blueprint .lines, .sketch.blueprint .fuel { stroke: color-mix(in srgb, var(--text) 35%, transparent); }
+.sketch.blueprint .trim, .sketch.blueprint .wing, .sketch.blueprint .exhaust { fill: none; stroke: color-mix(in srgb, var(--text) 55%, transparent); stroke-width: 1; }
+.sketch.blueprint .lamp-f, .sketch.blueprint .lamp-r { fill: none; stroke: color-mix(in srgb, var(--text) 60%, transparent); }
+.sketch.blueprint .drl { display: none; }
+.sketch.blueprint .tire { fill: none; stroke: color-mix(in srgb, var(--text) 70%, transparent); stroke-width: 1.4; }
+.sketch.blueprint .rim { fill: none; stroke: color-mix(in srgb, var(--text) 50%, transparent); }
+.sketch.blueprint .spokes, .sketch.blueprint .caliper { stroke: color-mix(in srgb, var(--text) 40%, transparent); stroke-width: 1.2; }
+.sketch.blueprint circle.spokes { fill: none; }
+.sketch.blueprint .hub { fill: color-mix(in srgb, var(--text) 40%, transparent); }
+.sketch.blueprint .shadow { opacity: .08; }
+.sketch .dims path { fill: none; stroke: var(--accent); stroke-width: 1; opacity: .7; }
+.sketch .dims text { font: 9px var(--mono); fill: var(--accent); text-anchor: middle; letter-spacing: .12em; text-transform: uppercase; }
+
+/* ---------- 3.1 demo beats ---------- */
+.beat { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; max-width: 1080px; margin: 0 auto; padding: 130px 22px; }
+.beat.flip .beat-copy { order: 2; }
+.beat-copy h2 { margin: 0; font-size: clamp(40px, 5.4vw, 64px); font-weight: 700; letter-spacing: -.045em; line-height: 1.02; }
+.beat-copy p:not(.eyebrow) { color: var(--ink2); font-size: 19px; margin: 18px 0 0; max-width: 440px; }
+.hero-cta.left { justify-content: flex-start; margin-top: 28px; } .textlink.muted { color: var(--ink3); font-size: 14px; }
+.sk-stage { position: relative; aspect-ratio: 600 / 230; }
+.sk-stage .sk { position: absolute; inset: 0; opacity: 0; transform: translateX(40px); transition: opacity .7s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+.sk-stage .sk.on { opacity: 1; transform: none; } .sk-stage .sk.out { opacity: 0; transform: translateX(-40px); }
+.sk-stage .sk.on .wheel { animation: d-roll 1s cubic-bezier(.2,.7,.2,1); }
+@keyframes d-roll { from { transform: rotate(-200deg); } }
+.sk-stage .sk figcaption { position: absolute; left: 0; right: 0; bottom: -30px; text-align: center; font: 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink3); }
+.sk-dots { display: flex; justify-content: center; gap: 8px; margin-top: 46px; }
+.sk-dots button { width: 22px; height: 4px; padding: 0; border: 0; border-radius: 2px; background: #3a3a3c; cursor: pointer; transition: background .3s, width .3s; }
+.sk-dots button[aria-current=true] { background: var(--accent); width: 34px; }
+.mini-board { display: grid; grid-template-columns: repeat(8, 1fr); width: min(440px, 100%); aspect-ratio: 1; margin: 0 auto; border-radius: 14px; overflow: hidden; box-shadow: 0 40px 90px -40px color-mix(in srgb, var(--accent) 45%, #000), 0 0 0 1px #2a2c31; }
+.mini-board i { position: relative; display: grid; place-items: center; font-style: normal; container-type: size; }
+.mini-board i.l { background: #cfc8b9; } .mini-board i.d { background: #6f6658; }
+.mini-board i.hl { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--accent) 38%, transparent); }
+.mini-board span { font-size: 76cqh; line-height: 1; font-family: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Apple Symbols', serif; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.mini-board .w { color: #fbfaf6; -webkit-text-stroke: 1px #1a1712; text-shadow: 0 2px 3px rgba(0,0,0,.35); } .mini-board .b { color: #1d1b18; }
+@media (max-width: 1000px) { .beat { grid-template-columns: 1fr; gap: 36px; padding: 90px 22px; } .beat.flip .beat-copy { order: 0; } }
+.num b span { font-size: inherit; color: inherit; }

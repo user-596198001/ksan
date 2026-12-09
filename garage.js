@@ -76,6 +76,7 @@
   }
   function visual(c, mini) {
     if (c.photo) return '<img class="car-photo" src="' + esc(c.photo) + '" alt="' + esc(c.year + ' ' + c.make + ' ' + c.model) + '" loading="lazy" decoding="async">';
+    if (window.KSANCarSketch) return window.KSANCarSketch(c, { mini: mini, blueprint: c.category === 'target' });
     return carSVG(c.body, mini);
   }
 

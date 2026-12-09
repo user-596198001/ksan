@@ -227,3 +227,13 @@ body.g-modal-open { overflow: hidden; }
 .gb-bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
 .g-build ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
 .g-build ul li { margin: 2px 0; }
+
+/* ---------- KSAN car sketches inside the showroom ---------- */
+.car .sketch .body, .gc-art .sketch .body { stroke: color-mix(in srgb, var(--text) 80%, transparent); stroke-width: 1.6; }
+.car .sketch .tire, .gc-art .sketch .tire, .gd-hero .sketch .tire { fill: #17181b; }
+.car .sketch .rim, .gc-art .sketch .rim, .gd-hero .sketch .rim { fill: #b9bcc2; stroke: #6b6e74; }
+.gc-art .sketch .lines, .gc-art .sketch .spokes, .gc-art .sketch .lamp-f { display: inline; }
+.gc-art .sketch .lamp-r { fill: #c8322b; }
+.car .sketch.blueprint .tire, .gc-art .sketch.blueprint .tire, .gd-hero .sketch.blueprint .tire { fill: none; }
+.car .sketch.blueprint .rim, .gc-art .sketch.blueprint .rim, .gd-hero .sketch.blueprint .rim { fill: none; }
+.is-locked .sketch:not(.blueprint) .shade, .is-locked .sketch:not(.blueprint) .gleam { opacity: .4; }

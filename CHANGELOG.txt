@@ -1,6 +1,69 @@
 KSAN — changelog
 ================
 
+v3.1 (Dec 8, 2026) — garage sketches, games, a shorter demo
+- Garage: every vehicle now has its own drawn side profile (car-sketch.js),
+  tuned per car: stance, roofline, wheels, brakes, widebody flares, the
+  911's wing. Owned cars are drawn in their paint colour; target cars are
+  blueprints until you buy them. Used in the showroom, the Garage app
+  (fleet view, vehicle headers, compare table) and the demo.
+- Chess (Chess app + public chess.html): full rules (castling, en passant,
+  promotion, check, mate, stalemate, 50-move, repetition, insufficient
+  material), verified against standard move-count tests. Four bot levels
+  that think in a background worker so the board never stutters. Play the
+  bot, a friend on the same device, a friend by link (turn by turn, no
+  sign-in needed), or live over a direct peer-to-peer connection (no server).
+  Drag or click, move animation, undo, hint, flip, clocks, PGN export.
+- Arcade: Stack, 2048, Mines, Snake and Final Approach (fly the glide slope
+  using the PAPI and grease the landing). Best scores are saved, keyboard
+  and touch controls work, and games pause when hidden. Seven new achievements.
+- Demo page cut down to four sections: hero, garage sketches, live terminal, play.
+- Speed: os.js and terminal.js are minified (about 25% smaller); games load
+  only when opened; the file system tree is cached instead of rebuilt on
+  every lookup.
+- Motion: soft transitions when switching tabs and sections, staggered
+  Start menu, wheels that roll in, badge pop, pressed-button feedback. All
+  of it switches off with Reduce motion.
+
+v3.0 (Dec 8, 2026) — KSAN OS 3
+Foundation
+- New system layer (KSAN core): versioned data schema with an automatic,
+  non-destructive migration from v2; daily IndexedDB snapshots plus one
+  before every upgrade, import and restore; full export/import (with
+  imported files); storage monitoring; one activity timeline; a universal
+  search index; Do Not Disturb and per-app mute; clipboard history;
+  in-system dialogs instead of browser pop-ups.
+- One virtual file system shared by Files, Text Editor, Document Viewer,
+  Photos, Archive Manager and the terminal. Imported files (images, PDFs,
+  zips…) are stored in IndexedDB. Deleting goes to a restorable Trash.
+Desktop
+- Start menu (Alt Space) with categories, recent apps and search across
+  everything; quick settings panel (Ctrl Alt Q); dock badges; dock on the
+  left or bottom with auto-hide; custom keyboard shortcuts; saved window
+  layouts per workspace; drop files on the desktop to save them;
+  dark-first look with translucency, font, text-size and corner options.
+- New widgets: Today, Money, Garage, Habits.
+Apps (13 new, 5 rebuilt; 35 in total)
+- New: Tasks & Reminders, Calculator (standard, scientific, programmer),
+  Clock (world, alarms, stopwatch, timer), Contacts (vCard export),
+  System Monitor, Activity Centre, Text Editor, Document Viewer, Photos,
+  Archive Manager (zip/unzip), Habit Tracker, Journal (private),
+  Aviation Study Centre (spaced-repetition flashcards), Finance.
+- Rebuilt: Dashboard (was Command Center), Files, Garage (vehicle profiles,
+  maintenance schedules and history, modifications, parts, costs,
+  acquisition tracking, comparison), Projects (kanban, list, timeline,
+  milestones, dependencies, budgets, notes, files, parts lists, activity),
+  Settings (10 sections).
+Integration
+- Logging a service updates the vehicle, its schedule, Finance and the
+  timeline; parts and mods post their cost once; project expenses count
+  toward budgets; tasks, reminders, milestones, maintenance and bills
+  appear on the Calendar; recurring bills post themselves when due.
+Terminal
+- ksh now uses the shared file system. New commands: task, fin, maint,
+  proj, contacts, habit, journal, lookup, backup, activity, clip, xdg-open;
+  `remind` now survives a reload; `open <file>` opens the right app.
+
 v2.3 (Dec 8, 2026) — installable app
 - KSAN installs as a desktop/phone app from Chrome, Edge or Safari, with
   its own icon and window, and works offline (manifest + service worker).
